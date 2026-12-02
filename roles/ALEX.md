@@ -20,6 +20,10 @@ En este fichero, `dc` significa `docker compose`, ejecutado desde la raíz del r
 Si algo no coincide, explica la diferencia y propón el cambio. Como el fichero es de Oriol, no lo apliques sin la confirmación de Alex, y apúntalo como petición para Oriol.
 
 **A3. Levantar el entorno.**
+- Libera el puerto 8080 antes de arrancar. Mira qué lo usa con `docker ps --filter publish=8080` y `ss -ltnp | grep :8080`.
+  - Si es un contenedor de otra práctica (por ejemplo `drupal-dev` de la AC03), páralo con `docker stop <nombre>` y evita que vuelva a coger el puerto al reiniciar la VM con `docker update --restart=no <nombre>`. Solo `stop`: nunca `down -v` ni `rm`, para no perder sus datos.
+  - Si es otro proceso que no es Docker, para y avisa a Alex.
+  - Apunta en la documentación qué estaba ocupando el puerto y cómo lo has resuelto.
 - Si no existe `.env`, créalo a partir de `.env.example` y sustituye las dos contraseñas por valores aleatorios (`openssl rand -hex 16`). No muestres el contenido de `.env`.
 - Ejecuta `dc up -d`.
 - Captura `ex1-01-contenedores-desarrollo` con `dc ps`.

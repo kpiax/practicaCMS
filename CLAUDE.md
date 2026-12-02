@@ -92,7 +92,7 @@ Normas:
 
 ## 7. Tareas reservadas a la persona
 
-- Escribir los comentarios del `Dockerfile` y de los `docker-compose*.yml`. El enunciado pide que estén comentados por una persona. Claude explica cada instrucción en la documentación y deja esos ficheros sin comentarios explicativos.
+- Escribir los comentarios del `Dockerfile` y de `docker-compose.test.yml`. Claude explica cada instrucción en la documentación y deja esos ficheros sin comentarios explicativos. Excepción: `docker-compose.yml` ya está comentado por Claude a petición de Alex; mantén sus comentarios al día si lo cambias.
 - Iniciar sesión en DockerHub y en GitHub.
 - Grabar el vídeo de demostración.
 - Decidir y hacer el merge a `main`.
