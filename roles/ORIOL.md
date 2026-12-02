@@ -13,6 +13,51 @@ Ficheros de despliegue:
 
 ---
 
+## Paso 0 · Preparar las máquinas del Ejercicio 3 (obligatorio antes de empezar)
+
+**No empieces la Fase A hasta que este paso esté hecho y marcado en `estado/oriol.md`.**
+
+En la primera sesión, antes de hacer nada más, explícale a Oriol lo siguiente con estas mismas ideas, en castellano y de forma clara:
+
+> El Ejercicio 3 pide desplegar el producto en varios servidores, para que si uno se cae la web siga funcionando. Como mínimo: un servidor con la base de datos, dos con una copia de Drupal cada uno, Ollama, un balanceador que reparta las visitas entre los dos Drupal y almacenamiento compartido (NFS).
+>
+> Tu máquina actual de ISARD (esta) hará de `srv4`. Necesitas **tres máquinas nuevas**:
+>
+> | Máquina | Qué tendrá |
+> |---|---|
+> | `srv1` (nueva) | MariaDB principal y la carpeta compartida (NFS) |
+> | `srv2` (nueva) | Drupal con el plugin, copia 1 |
+> | `srv3` (nueva) | Drupal con el plugin, copia 2 |
+> | `srv4` (esta) | Ollama, el balanceador Nginx y una réplica de la base de datos |
+>
+> ```
+>             Usuario
+>                ↓
+>    srv4: balanceador Nginx ── Ollama
+>           ↙            ↘
+>    srv2: Drupal      srv3: Drupal
+>           ↘            ↙
+>    srv1: MariaDB + NFS  ──→  réplica en srv4
+> ```
+
+Después, pídele que haga esto (con el formato «ACCIÓN TUYA:» y paso a paso):
+
+1. En ISARD, crear tres escritorios nuevos con la misma plantilla que esta máquina (Ubuntu con Docker) y llamarlos `srv1`, `srv2` y `srv3`.
+2. Conectar las cuatro máquinas (también esta) a **la misma red**, la que os dio el profesor, para que se vean entre ellas.
+3. Arrancarlas y decirte la IP de cada una en esa red (con `ip a` en cada máquina).
+4. En esta máquina, ejecutar `ssh-keygen` (si no tiene clave; Enter a todo) y después `ssh-copy-id <usuario>@<ip>` para `srv1`, `srv2` y `srv3`. Cada uno pide la contraseña de esa máquina una sola vez.
+
+Avísale también de que:
+- las cuatro máquinas solo tienen que estar encendidas cuando se trabaja en el Ejercicio 3 (Fase D), que llega al final;
+- si ISARD no le deja crear tantas máquinas, te lo diga: se puede juntar Ollama con la base de datos, pero las dos copias de Drupal tienen que estar en servidores distintos.
+
+Cuando te dé las IPs:
+- apúntalas en «IPs de los servidores» de `estado/oriol.md`;
+- comprueba el acceso con `ssh <usuario>@<ip> hostname` para cada una → captura `ex3-01-servidores`;
+- si funciona, marca el Paso 0 con la fecha, haz commit y empieza la Fase A. Si algún `ssh` falla, dile qué ha fallado y espera a que lo arregle.
+
+---
+
 ## Fase A · Imagen Docker propia (Ejercicio 2, Tarea 1)
 
 **A1. Requisitos de la máquina.** Comprueba que existen `docker` (con el plugin `compose`), `git`, `xterm`, `import` (ImageMagick) y `xdotool`, y que hay entorno gráfico (`echo $DISPLAY`).
@@ -122,10 +167,7 @@ Se hace con la imagen `1.0.0` de DockerHub. Arquitectura mínima que pide el enu
 | `srv3` | Drupal con el plugin (instancia 2) | `despliegue/produccion/web/` (el mismo fichero) |
 | `srv4` (tu máquina de test) | Ollama + balanceador Nginx + réplica de MariaDB | `despliegue/produccion/srv4-ia-lb/` |
 
-**D1. Preparar las máquinas.**
-- → ACCIÓN TUYA: crear en ISARD tres VMs más (`srv1`, `srv2`, `srv3`) con Docker, todas conectadas a la misma red que `srv4`. Pasa a Claude la IP de cada una.
-- → ACCIÓN TUYA: desde `srv4`, ejecuta `ssh-keygen` (si no tienes clave) y `ssh-copy-id <usuario>@<ip>` para cada servidor, para que Claude pueda trabajar en ellos por SSH.
-- Comprueba la conexión con `ssh <usuario>@<ip> hostname` en cada uno → captura `ex3-01-servidores`.
+**D1. Comprobar las máquinas.** Las máquinas se prepararon en el Paso 0. Enciende `srv1`, `srv2` y `srv3` si están apagadas (→ ACCIÓN TUYA si hace falta) y comprueba que sigues entrando por SSH a todas.
 
 **D2. `srv1`: base de datos y NFS.**
 - `docker-compose.yml` con MariaDB (puerto 3306 abierto solo a la red de las VMs), con el log binario activado y un usuario de replicación, todo desde `.env`.

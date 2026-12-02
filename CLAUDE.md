@@ -21,7 +21,7 @@ Este repositorio lo usan dos personas, Alex y Oriol, cada una con su propio Clau
 2. Lee `roles/ALEX.md` o `roles/ORIOL.md`, según el rol. A partir de aquí haz lo que corresponde a ese rol.
 3. Comprueba que estás en tu rama (`plugin` para Alex, `docker` para Oriol). Si no lo estás, cámbiate con `git switch`.
 4. Ejecuta `git fetch` y trae a tu rama los cambios comunes de `main` (`git merge origin/main`).
-5. Lee tu fichero de estado (`estado/alex.md` o `estado/oriol.md`) y continúa por el primer paso sin marcar.
+5. Lee tu fichero de estado (`estado/alex.md` o `estado/oriol.md`) y continúa por el primer paso sin marcar. Si eres Oriol y el Paso 0 no está marcado, empieza por él.
 6. Lee el estado de la otra persona en su rama, por si te ha dejado alguna petición:
    - Alex lee `git show origin/docker:estado/oriol.md`
    - Oriol lee `git show origin/plugin:estado/alex.md`

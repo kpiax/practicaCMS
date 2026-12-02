@@ -2,6 +2,9 @@
 
 Formato de cada paso terminado: `- [x] A3 · Construir con el módulo provisional · 2026-12-03`
 
+## Paso 0 · Máquinas del Ejercicio 3 (antes de empezar)
+- [ ] 0 · srv1, srv2 y srv3 creadas, en la misma red y con acceso SSH desde esta máquina
+
 ## Fase A · Imagen Docker propia (Ej. 2)
 - [ ] A1 · Requisitos de la máquina
 - [ ] A2 · Dockerfile, settings.php, entrypoint y .dockerignore
@@ -21,7 +24,7 @@ Formato de cada paso terminado: `- [x] A3 · Construir con el módulo provisiona
 - [ ] C4 · Pruebas funcionales P1–P4
 
 ## Fase D · Alta disponibilidad (Ej. 3)
-- [ ] D1 · Máquinas srv1–srv4 y acceso SSH
+- [ ] D1 · Comprobar las máquinas y el acceso SSH
 - [ ] D2 · srv1: base de datos y NFS
 - [ ] D3 · srv4: Ollama, réplica y balanceador
 - [ ] D4 · srv2 y srv3: instancias de Drupal
