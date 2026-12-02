@@ -1,0 +1,8 @@
+name: 'CC Sentiment'
+type: module
+description: 'Anàlisi de sentiment dels comentaris amb Ollama i resposta automàtica.'
+package: 'Coll & Capitán'
+core_version_requirement: ^10 || ^11
+dependencies:
+  - drupal:node
+  - drupal:comment

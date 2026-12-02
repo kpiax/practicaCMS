@@ -1,0 +1,21 @@
+# Rol local de Claude Code (cada máquina tiene el suyo)
+.rol
+
+# Configuración personal de Claude Code
+.claude/settings.local.json
+
+# Credenciales y variables de entorno (nunca al repositorio)
+.env
+*.env
+!.env.example
+
+# Datos generados por los contenedores
+db_data/
+ollama_data/
+files/
+
+# Sistema y editores
+.DS_Store
+.vscode/
+.idea/
+*.swp

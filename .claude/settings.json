@@ -1,0 +1,43 @@
+{
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Bash(docker:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git fetch:*)",
+      "Bash(git show:*)",
+      "Bash(git switch:*)",
+      "Bash(git grep:*)",
+      "Bash(git push origin plugin:*)",
+      "Bash(git push origin docker:*)",
+      "Bash(herramientas/captura.sh:*)",
+      "Bash(./herramientas/captura.sh:*)",
+      "Bash(herramientas/captura_pantalla.sh:*)",
+      "Bash(./herramientas/captura_pantalla.sh:*)",
+      "Bash(curl:*)",
+      "Bash(ls:*)",
+      "Bash(cat:*)",
+      "Bash(tree:*)",
+      "Bash(grep:*)",
+      "Bash(mkdir:*)",
+      "Bash(echo:*)",
+      "Bash(whoami:*)",
+      "Bash(hostname:*)",
+      "Bash(ip a:*)"
+    ],
+    "deny": [
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push origin main:*)",
+      "Bash(docker volume rm:*)",
+      "Bash(docker system prune:*)",
+      "Bash(docker volume prune:*)",
+      "Bash(sudo:*)",
+      "Bash(rm -rf:*)"
+    ]
+  }
+}
