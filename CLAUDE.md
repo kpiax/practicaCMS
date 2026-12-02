@@ -48,7 +48,7 @@ Reparto (somos dos, así que el rol de Project Manager lo asume Alex):
 | Qué | Valor |
 |---|---|
 | Imagen base de Drupal | `drupal:11-apache` |
-| Usuario de DockerHub | `<RELLENAR>` (solo lo necesita Oriol, en la Fase C; pregúntalo cuando llegues allí) |
+| Usuario de DockerHub | `oriolcoll7` |
 | Nombre de la imagen | `<usuario de DockerHub>/cc-sentiment` |
 | Nombre del módulo | `cc_sentiment` |
 | Ruta del módulo en el repo | `modules/custom/cc_sentiment/` |
