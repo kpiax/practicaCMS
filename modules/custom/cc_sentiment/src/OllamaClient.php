@@ -26,6 +26,11 @@ class OllamaClient {
    *
    * @param string $prompt
    *   Prompt complet, amb les variables ja substituïdes.
+   * @param array|null $format
+   *   Esquema JSON opcional de la resposta (sortida estructurada d'Ollama).
+   *   S'usa a l'anàlisi per obligar el model a triar una etiqueta de la llista.
+   * @param float $temperature
+   *   Temperatura del model: com més baixa, més previsible és la resposta.
    *
    * @return string
    *   El camp "response" de l'API, sense el bloc <think>…</think>.
@@ -33,7 +38,7 @@ class OllamaClient {
    * @throws \Drupal\cc_sentiment\OllamaException
    *   Si hi ha un error de xarxa o la resposta no té el format esperat.
    */
-  public function generate(string $prompt): string {
+  public function generate(string $prompt, ?array $format = NULL, float $temperature = 0.2): string {
     $config = $this->configFactory->get('cc_sentiment.settings');
     $url = $config->get('api_url');
     $model = $config->get('model');
@@ -45,8 +50,11 @@ class OllamaClient {
       'prompt' => $prompt,
       'stream' => FALSE,
       'think' => FALSE,
-      'options' => ['temperature' => 0.2],
+      'options' => ['temperature' => $temperature],
     ];
+    if ($format !== NULL) {
+      $body['format'] = $format;
+    }
 
     try {
       $response = $this->httpClient->request('POST', $url, [

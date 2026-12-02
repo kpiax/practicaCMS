@@ -84,7 +84,21 @@ class SentimentProcessor {
       '{text_usuari}' => $text,
     ]);
 
-    return $this->matchSentiment($this->ollama->generate($prompt), $sentiments);
+    // Sortida estructurada: el model ha de retornar {"sentiment": "<etiqueta>"}
+    // i l'etiqueta ha de ser una de la llista (enum). Amb qwen3:0.6b això
+    // evita que respongui sempre "neutralitat" o amb text sobrant.
+    $format = [
+      'type' => 'object',
+      'properties' => ['sentiment' => ['type' => 'string', 'enum' => $sentiments]],
+      'required' => ['sentiment'],
+    ];
+    $answer = $this->ollama->generate($prompt, $format, 0.0);
+
+    $data = json_decode($answer, TRUE);
+    if (is_array($data) && isset($data['sentiment']) && is_string($data['sentiment'])) {
+      $answer = $data['sentiment'];
+    }
+    return $this->matchSentiment($answer, $sentiments);
   }
 
   /**
