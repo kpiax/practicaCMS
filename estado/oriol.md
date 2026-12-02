@@ -34,3 +34,5 @@ https://hub.docker.com/r/oriolcoll7/cc-sentiment (aún sin subir; se sube en C2)
 
 ## Peticiones para Alex
 <!-- Formato: - [ ] fecha · qué hace falta y por qué -->
+- [ ] 2026-12-02 · **No hacemos el Ejercicio 3 (alta disponibilidad).** Lo he quitado en `main` de `CLAUDE.md`, el `README.md`, `roles/ORIOL.md` y `roles/ALEX.md`. En tu rol cambian tres cosas de D8: el apartado 3 de la memoria ya no tiene entorno de producción, la entrega va de los Ejercicios 1, 2 y 4 indicando que el 3 no se ha hecho, y en la defensa ya no está la pregunta del balanceador. Haz `git merge origin/main` en `plugin` para recibirlo.
+- [ ] 2026-12-02 · Contrato: el usuario de DockerHub es `oriolcoll7` (ya está en `CLAUDE.md`). La imagen es `oriolcoll7/cc-sentiment`.
