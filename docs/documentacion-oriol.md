@@ -316,8 +316,13 @@ En la figura 6, `drupal` muestra `80/tcp, 8080/tcp`. El 80 viene declarado en la
 ![Figura 8. Módulo cc_sentiment activado](capturas/ex2-08-modulo-activado.png)
 *Figura 8. El módulo cc_sentiment aparece activado (Enabled) en el Drupal del entorno de test.*
 
-![Figura 9. Drupal a través del proxy Nginx](capturas/ex2-09-drupal-por-proxy.png)
-*Figura 9. Drupal servido a través del proxy Nginx en la IP de la máquina de ISARD (http://192.168.120.98/).*
+En la web de administración (Ampliar, `/admin/modules`) el módulo también aparece activado, dentro de su paquete «Coll & Capitán».
+
+![Figura 9. Módulo cc_sentiment activado en la administración de Drupal](capturas/ex2-10-modulo-activado-web-b.png)
+*Figura 9. Módulo CC Sentiment activado en la página de módulos de Drupal, dentro del paquete «Coll & Capitán».*
+
+![Figura 10. Drupal a través del proxy Nginx](capturas/ex2-09-drupal-por-proxy.png)
+*Figura 10. Drupal servido a través del proxy Nginx en la IP de la máquina de ISARD (http://192.168.120.98/).*
 
 ### 1.5 Pruebas funcionales
 <!-- PENDIENTE: C4 (tabla: n.º · prueba · pasos · resultado esperado · resultado obtenido · captura) -->

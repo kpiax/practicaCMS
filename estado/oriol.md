@@ -29,6 +29,9 @@ Formato de cada paso terminado: `- [x] A3 · Construir con el módulo provisiona
 - [ ] E6 · Preparación de la defensa
 - [ ] E7 · Revisión final
 
+## Notas
+- 2026-12-02 · La captura `ex2-10` es la página de módulos en la web (extra). Las capturas de la Fase C van una posición más allá de lo que dice el rol: `ex2-11-build-final`, `ex2-12-push-dockerhub`, `ex2-13-dockerhub-web` y `ex2-14` a `ex2-17` para P1–P4.
+
 ## Enlace a DockerHub
 https://hub.docker.com/r/oriolcoll7/cc-sentiment (aún sin subir; se sube en C2)
 
