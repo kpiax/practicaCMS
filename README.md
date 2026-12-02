@@ -24,6 +24,14 @@ Módulo de Drupal (`cc_sentiment`) que analiza el sentimiento de los comentarios
 4. Abre una terminal **en el escritorio de ISARD**, entra en la carpeta del repositorio y ejecuta `claude`.
 5. Claude Code te preguntará quién eres y continuará por donde lo dejaste.
 
+## Cambios del 2026-12-02
+
+- `docker-compose.yml` es el único compose para levantar Drupal, MariaDB y Ollama (sustituye a `docker-compose.dev.yml` y `docker-compose.yml.env.md`). Las contraseñas van en `.env`, que Claude crea a partir de `.env.example` con contraseñas aleatorias.
+- Antes de levantarlo, el puerto 8080 tiene que estar libre: se para (sin borrarlo) lo que lo esté usando.
+- Claude escribe los comentarios del `Dockerfile` y de los compose.
+- Oriol recibe el plugin con `git merge origin/plugin`, sin esperar al merge a `main`.
+- El detalle está en el apartado 0 de `CLAUDE.md`.
+
 ## Ramas
 
 - `main`: lo integrado y probado. Solo se hace merge cuando lo acuerdan las dos personas.

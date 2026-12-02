@@ -17,7 +17,7 @@ En este fichero, `dc` significa `docker compose`, ejecutado desde la raíz del r
 - servicios `drupal`, `db`, `ollama` y `ollama-init`;
 - un *bind mount* de `./modules/custom` a `/opt/drupal/web/modules/custom`.
 
-Si algo no coincide, explica la diferencia y propón el cambio. Como el fichero es de Oriol, no lo apliques sin la confirmación de Alex, y apúntalo como petición para Oriol.
+Si algo no coincide, explica la diferencia. Si te impide avanzar, corrígelo en tu rama; en cualquier caso, apúntalo como petición para Oriol.
 
 **A3. Levantar el entorno.**
 - Libera el puerto 8080 antes de arrancar. Mira qué lo usa con `docker ps --filter publish=8080` y `ss -ltnp | grep :8080`.

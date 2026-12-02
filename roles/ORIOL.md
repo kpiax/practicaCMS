@@ -4,7 +4,7 @@ Rama de trabajo: `docker`. Los pasos de este fichero están repetidos como lista
 
 Mientras Alex no tenga el plugin listo, trabajas con el módulo provisional que ya está en el repositorio (`modules/custom/cc_sentiment/` con solo el `info.yml`). Cuando Alex lo marque como «listo para integrar», pasas a la Fase C.
 
-Recuerda que los comentarios del `Dockerfile` y de los `docker-compose*.yml` los escribe Oriol a mano (apartado 7 de `CLAUDE.md`). Tú los dejas sin comentarios explicativos y lo explicas todo en la documentación.
+Escribe tú los comentarios del `Dockerfile` y de los `docker-compose*.yml`, claros y explicando el porqué de cada instrucción, y explícalo también en la documentación. El entorno común para levantar los programas es `docker-compose.yml` (raíz, ya comentado); tu compose de test es `docker-compose.test.yml`.
 
 ---
 
@@ -41,7 +41,7 @@ Recuerda que los comentarios del `Dockerfile` y de los `docker-compose*.yml` los
 - Comprueba el usuario no root con `docker run --rm --entrypoint id <imagen>` → captura `ex2-05-usuario-no-root`.
 
 **A4. Explicación línea a línea** del `Dockerfile` en la documentación (apartado 1.1). Después:
-→ ACCIÓN TUYA: escribir los comentarios del `Dockerfile` con tus palabras, usando la explicación del documento como guía.
+- Comenta el `Dockerfile` instrucción por instrucción, de acuerdo con esa explicación.
 
 Commit y `git push origin docker`.
 
@@ -75,7 +75,7 @@ Commit y `git push origin docker`.
   - `ex2-10-volumenes-y-red` (`docker volume ls` y `docker network ls`, filtrados)
 
 **B4. Explicación del compose** en la documentación (apartado 1.4). Después:
-→ ACCIÓN TUYA: escribir los comentarios de `docker-compose.test.yml` con tus palabras.
+- Comenta `docker-compose.test.yml` servicio por servicio, de acuerdo con esa explicación.
 
 Commit y `git push origin docker`.
 
@@ -84,8 +84,8 @@ Commit y `git push origin docker`.
 ## Fase C · Integración del plugin (cuando Alex lo marque como listo)
 
 **C1. Comprobar el estado de Alex.** Ejecuta `git fetch` y lee `git show origin/plugin:estado/alex.md`. Si pone «Plugin listo para integrar», lee sus «Notas para la integración».
-- El código del módulo te llega cuando las dos personas hacen el merge de `plugin` a `main`. Si todavía no está en `main`, avisa con «ACCIÓN TUYA: hacer el merge de plugin a main con Alex».
-- Después, ejecuta `git merge main` en tu rama `docker`. Esto sí lo puedes hacer tú, porque es traer `main` a tu rama.
+- Trae el plugin a tu rama con `git merge origin/plugin`. No hace falta esperar al merge a `main`.
+- Si hay conflictos en ficheros comunes, resuélvelos conservando los cambios de los dos y explícalo en «Peticiones para Alex».
 
 **C2. Imagen final.**
 - Construye `<usuario>/cc-sentiment:1.0.0` y etiquétala también como `latest`.
@@ -111,7 +111,7 @@ Commit y `git push origin docker`.
 
 Commit y `git push origin docker`.
 
-**C5. Merge final.** → ACCIÓN TUYA: hacer con Alex el merge de `docker` a `main`.
+**C5. Merge final.** Cuando las pruebas pasen, avisa al usuario de que `docker` está listo para el merge a `main`. Hazlo tú cuando el usuario lo pida.
 
 ---
 
@@ -137,5 +137,5 @@ Commit y `git push origin docker`.
 **D6. Revisión final.**
 - Comprueba que cada captura citada existe y viceversa.
 - Revisa que `docs/capturas/PENDIENTES.md` esté vacío o avisa de lo que queda.
-- Comprueba que el `Dockerfile` y el compose de test tienen los comentarios de Oriol (si no, recuérdaselo).
+- Comprueba que el `Dockerfile` y los compose están comentados.
 - Comprueba que no hay ninguna contraseña en el repositorio (`git grep -i -E "pass|token"`).

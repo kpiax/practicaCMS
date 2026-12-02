@@ -6,13 +6,13 @@ Formato de cada paso terminado: `- [x] A3 · Construir con el módulo provisiona
 - [ ] A1 · Requisitos de la máquina
 - [ ] A2 · Dockerfile, settings.php, entrypoint y .dockerignore
 - [ ] A3 · Construir con el módulo provisional
-- [ ] A4 · Explicación línea a línea (comentarios de Oriol en el Dockerfile: [ ])
+- [ ] A4 · Explicación línea a línea y comentarios del Dockerfile
 
 ## Fase B · Entorno de test en ISARD
 - [ ] B1 · docker-compose.test.yml
 - [ ] B2 · .env.example
 - [ ] B3 · Desplegar en ISARD
-- [ ] B4 · Explicación del compose (comentarios de Oriol en el compose: [ ])
+- [ ] B4 · Explicación y comentarios del compose de test
 
 ## Fase C · Integración del plugin
 - [ ] C1 · Plugin recibido y traído a la rama docker
