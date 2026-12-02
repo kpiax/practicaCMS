@@ -5,7 +5,7 @@
 # texto (docs/evidencias/<nombre>.log). Devuelve el código de salida del comando.
 #
 # Uso:   herramientas/captura.sh <nombre> '<comando>'
-# Ej.:   herramientas/captura.sh ex1-01-contenedores-desarrollo 'docker compose -f docker-compose.dev.yml ps'
+# Ej.:   herramientas/captura.sh ex1-01-contenedores-desarrollo 'docker compose ps'
 #
 # Variables opcionales:
 #   CAPTURA_TIMEOUT  segundos máximos de espera al comando (por defecto 300)

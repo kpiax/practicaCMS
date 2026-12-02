@@ -39,9 +39,9 @@ Fuera del alcance: Ejercicio 3 (alta disponibilidad) y vídeo de reunión con el
 | Nombre del módulo | `cc_sentiment` |
 | Ruta del módulo en el repo | `modules/custom/cc_sentiment/` |
 | Ruta del módulo en el contenedor | `/opt/drupal/web/modules/custom/cc_sentiment/` |
-| Compose de desarrollo | `docker-compose.dev.yml` (el que Oriol pasó a Alex) |
+| Compose principal (desarrollo) | `docker-compose.yml`: `drupal`, `db`, `ollama` y `ollama-init`, que descarga el modelo al arrancar |
 | Compose de test | `docker-compose.test.yml` |
-| Servicios del compose | `drupal`, `db` (MariaDB), `ollama` |
+| Servicios del compose | `drupal`, `db` (MariaDB), `ollama` (+ `ollama-init`) |
 | api_url por defecto | `http://ollama:11434/api/generate` |
 | Modelo | `qwen3:0.6b` |
 | Configuración del módulo | `cc_sentiment.settings`, con las claves `sentiments`, `api_url`, `model`, `prompt_sentiment` y `prompt_response` |

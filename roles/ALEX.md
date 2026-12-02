@@ -2,9 +2,9 @@
 
 Rama de trabajo: `plugin`. Los pasos de este fichero están repetidos como lista en `estado/alex.md`. Márcalos allí con la fecha a medida que los termines.
 
-Entorno de desarrollo: `docker-compose.dev.yml`, el compose que Oriol pasó a Alex. Si no está en el repositorio, pide a Alex que lo copie a la raíz con ese nombre.
+Entorno de desarrollo: `docker-compose.yml`, en la raíz del repositorio (basado en el compose que Oriol pasó a Alex).
 
-Siempre que lances `docker compose`, usa `-f docker-compose.dev.yml`. Abreviado en este fichero como `dc`.
+En este fichero, `dc` significa `docker compose`, ejecutado desde la raíz del repositorio.
 
 ---
 
@@ -14,7 +14,7 @@ Siempre que lances `docker compose`, usa `-f docker-compose.dev.yml`. Abreviado 
 - Si falta algo → ACCIÓN TUYA: `sudo herramientas/preparar_maquina.sh`.
 
 **A2. Revisar el compose de desarrollo** contra el contrato:
-- servicios `drupal`, `db` y `ollama`;
+- servicios `drupal`, `db`, `ollama` y `ollama-init`;
 - un *bind mount* de `./modules/custom` a `/opt/drupal/web/modules/custom`.
 
 Si algo no coincide, explica la diferencia y propón el cambio. Como el fichero es de Oriol, no lo apliques sin la confirmación de Alex, y apúntalo como petición para Oriol.
@@ -25,7 +25,7 @@ Si algo no coincide, explica la diferencia y propón el cambio. Como el fichero 
 - Captura `ex1-01-contenedores-desarrollo` con `dc ps`.
 
 **A4. Modelo de IA.**
-- Ejecuta `dc exec ollama ollama pull qwen3:0.6b`.
+- El servicio `ollama-init` descarga `qwen3:0.6b` al levantar el entorno. Espera a que termine (`dc logs -f ollama-init`). Si ha fallado, ejecuta `dc exec ollama ollama pull qwen3:0.6b`.
 - Captura `ex1-02-modelo-ollama` con `dc exec ollama ollama list`.
 
 **A5. Conectividad entre Drupal y Ollama.**

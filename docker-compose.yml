@@ -2,6 +2,7 @@ services:
   drupal:
     image: drupal:11-apache
     container_name: cc-drupal
+    restart: unless-stopped
     ports:
       - "8080:80"
     volumes:
@@ -9,12 +10,15 @@ services:
       - ./themes/custom:/opt/drupal/web/themes/custom
       - drupal_sites:/opt/drupal/web/sites
     depends_on:
-      - db
-      - ollama
+      db:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
 
   db:
     image: mariadb:11
     container_name: cc-db
+    restart: unless-stopped
     environment:
       MARIADB_DATABASE: ${MARIADB_DATABASE:?Falta el fichero .env}
       MARIADB_USER: ${MARIADB_USER:?Falta el fichero .env}
@@ -22,12 +26,34 @@ services:
       MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?Falta el fichero .env}
     volumes:
       - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
   ollama:
     image: ollama/ollama
     container_name: cc-ollama
+    restart: unless-stopped
     volumes:
       - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  ollama-init:
+    image: ollama/ollama
+    container_name: cc-ollama-init
+    environment:
+      OLLAMA_HOST: ollama:11434
+    entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-qwen3:0.6b}"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: "no"
 
 volumes:
   drupal_sites:
