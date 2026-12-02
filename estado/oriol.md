@@ -21,8 +21,8 @@ Formato de cada paso terminado: `- [x] A3 · Construir con el módulo provisiona
 - [ ] C4 · Pruebas funcionales P1–P4
 
 ## Fase E · Documentación y presentación (Ej. 4)
-- [ ] E1 · Buenas prácticas del Dockerfile
-- [ ] E2 · Arquitectura de despliegue (test)
+- [x] E1 · Buenas prácticas del Dockerfile · 2026-12-02
+- [x] E2 · Arquitectura de despliegue (test) · 2026-12-02
 - [ ] E3 · Enlace a DockerHub y despliegue desde cero
 - [ ] E4 · Planificación
 - [ ] E5 · Guion de la reunión con el cliente (vídeo grabado: [ ])

@@ -164,7 +164,15 @@ Antes de seguir, hemos probado la imagen con una MariaDB temporal. Ha instalado 
 - **Capturas cortadas.** La pantalla de la máquina mide 960 px de ancho. Con la letra por defecto, las líneas largas del Dockerfile se cortaban. Hemos añadido a `herramientas/captura.sh` la opción `CAPTURA_FUENTE` y hemos repetido las capturas con letra 9 (sufijo `-b`).
 
 ### 1.2 Buenas prácticas aplicadas
-<!-- PENDIENTE: E1 (tabla: práctica · cómo se aplica · por qué) -->
+
+| Práctica | Cómo se aplica | Por qué |
+|---|---|---|
+| Imagen base oficial y ligera | `FROM drupal:11-apache`: imagen oficial, con la versión mayor fija y nunca `latest`. | La oficial está mantenida y recibe parches de seguridad. Fijar el 11 evita un salto a Drupal 12 sin control. La variante Apache trae servidor web y PHP en un solo contenedor. |
+| Minimización de capas | Un solo `RUN` con `&&` que instala, configura y limpia las cachés de `apt` y Composer en la misma capa. El módulo se copia al final. | Menos capas y una imagen más pequeña (solo 13 MB más que la base). Si cambia el módulo, se reutiliza la caché de todo lo anterior. |
+| `.dockerignore` | Excluye `.git`, `docs/`, `estado/`, `roles/`, `herramientas/`, `despliegue/`, `.claude/`, `*.md`, `.env*`, los compose y `themes/`. | El contexto de construcción es más pequeño y nunca entran en la imagen ficheros con contraseñas ni ficheros que no hacen falta. |
+| Permisos y usuario no root | Apache en el puerto 8080, `USER www-data` y escritura solo en `files`, `config/sync` y las carpetas de Apache. `settings.php` es de root. | Si alguien atacase la web, no tendría permisos de root dentro del contenedor ni podría modificar la configuración de Drupal. |
+| Variables de entorno para lo sensible | `settings.php` lee con `getenv()` la base de datos, el `hash_salt` y los *trusted hosts*. Los valores vienen del `.env`, que no se sube. | Una misma imagen sirve para cualquier entorno, y la imagen pública de DockerHub no contiene ninguna contraseña. |
+| Etiquetado de versiones | `0.1.0` (módulo provisional), `1.0.0` (versión final) y `latest`. En el compose se elige la versión con `VERSION`. | Sabemos exactamente qué versión hay desplegada y podemos volver a la anterior cambiando solo la etiqueta. |
 
 ### 1.3 Construcción y publicación en DockerHub
 <!-- PENDIENTE: C2, E3 (enlace y comandos para reproducir el despliegue) -->
@@ -322,10 +330,35 @@ En la figura 6, `drupal` muestra `80/tcp, 8080/tcp`. El 80 viene declarado en la
 ## 2. Ejercicio 4 · Arquitectura de despliegue para la memoria
 
 ### 2.1 Entorno de test (Docker Compose en ISARD)
-<!-- PENDIENTE: E2 (diagrama y descripción del flujo) -->
+
+```mermaid
+flowchart LR
+    U[Navegador] -->|HTTP :80| P[proxy<br/>nginx:1.30-alpine]
+    subgraph Red interna de Docker cc-test
+        P -->|:8080| D[drupal<br/>oriolcoll7/cc-sentiment]
+        D -->|:3306| DB[(db<br/>mariadb:11.8)]
+        D -->|:11434 /api/generate| O[ollama<br/>qwen3:0.6b]
+        I[ollama-init] -.->|ollama pull| O
+    end
+    D --- V1[(drupal_files)]
+    DB --- V2[(db_data)]
+    O --- V3[(ollama_data)]
+```
+
+Flujo de una petición cuando un cliente comenta un artículo:
+
+1. El navegador envía el comentario al puerto 80 de la máquina de ISARD. Ahí solo escucha el proxy Nginx.
+2. Nginx reenvía la petición a `drupal:8080`, con la IP real del cliente en las cabeceras.
+3. Drupal guarda el comentario en MariaDB (`db`).
+4. El módulo `cc_sentiment` envía el texto a Ollama (`http://ollama:11434/api/generate`) para saber su sentimiento y pide una respuesta adaptada a ese sentimiento.
+5. Drupal publica la respuesta como comentario del usuario `assistent_cc` y guarda el registro en `cc_sentiment_log`.
+6. La página vuelve al navegador por el mismo camino: Drupal, después Nginx y al final el cliente.
+
+Solo el proxy está expuesto. La base de datos y Ollama no son accesibles desde fuera de la máquina.
 
 ### 2.2 Buenas prácticas aplicadas al Dockerfile
-<!-- PENDIENTE: remitir al apartado 1.2 o resumirlo -->
+
+Las seis buenas prácticas están en la tabla del apartado 1.2. En resumen: imagen base oficial con la versión fija, una sola capa con las cachés limpias, `.dockerignore`, usuario `www-data` en el puerto 8080, secretos en variables de entorno y versiones etiquetadas.
 
 ---
 
