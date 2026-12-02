@@ -170,7 +170,146 @@ Antes de seguir, hemos probado la imagen con una MariaDB temporal. Ha instalado 
 <!-- PENDIENTE: C2, E3 (enlace y comandos para reproducir el despliegue) -->
 
 ### 1.4 Entorno de test en ISARD
-<!-- PENDIENTE: B1–B4 (explicación de despliegue/test/docker-compose.yml y despliegue) -->
+
+Hemos montado el entorno de test en nuestra máquina de ISARD con Docker Compose. Usa la imagen propia y añade un proxy inverso Nginx, que es el único punto de entrada desde fuera. Los ficheros están en `despliegue/test/`:
+
+| Fichero | Para qué sirve |
+|---|---|
+| `docker-compose.yml` | Define los cinco servicios del entorno. |
+| `nginx/default.conf` | Configuración del proxy inverso. |
+| `.env.example` | Plantilla de variables. El `.env` real (con las contraseñas) solo está en la máquina y no se sube. |
+
+#### `docker-compose.yml`, servicio por servicio
+
+```yaml
+name: cc-test
+```
+Nombre del proyecto. Todos los contenedores, volúmenes y redes empiezan por `cc-test`, así no se mezclan con el entorno de desarrollo (`cc-…`) ni con otros proyectos de la máquina.
+
+**`proxy`**
+```yaml
+  proxy:
+    image: nginx:1.30-alpine
+    restart: unless-stopped
+    ports:
+      - "${PROXY_PORT:-80}:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      drupal:
+        condition: service_healthy
+```
+Nginx oficial, versión estable 1.30 sobre Alpine, una imagen muy pequeña. Es el **único servicio que publica un puerto**: el 80 de la máquina. Montamos nuestra configuración en modo solo lectura (`:ro`). Solo arranca cuando Drupal está sano, para no devolver errores 502 mientras Drupal se instala.
+
+**`drupal`**
+```yaml
+  drupal:
+    image: ${IMAGEN:-oriolcoll7/cc-sentiment}:${VERSION:-0.1.0}
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_NAME: ${MARIADB_DATABASE:?Falta el fichero .env}
+      ...
+      DRUPAL_REVERSE_PROXY: "1"
+      OLLAMA_API_URL: http://ollama:11434/api/generate
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:0.6b}
+    volumes:
+      - drupal_files:/opt/drupal/web/sites/default/files
+    depends_on: (db y ollama sanos)
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "-H", "Host: localhost", "http://127.0.0.1:8080/user/login"]
+      start_period: 180s
+```
+Nuestra imagen. La imagen y la versión salen de `.env`, así que para pasar a la 1.0.0 solo cambiamos `VERSION`. **No publica ningún puerto**: solo se llega a ella a través del proxy. Todas las variables sensibles vienen de `.env`. La sintaxis `${VAR:?…}` hace que Compose se pare con un mensaje si falta alguna. `DRUPAL_REVERSE_PROXY` hace que Drupal acepte las cabeceras del proxy. `OLLAMA_API_URL` usa el nombre del servicio `ollama`, que Docker resuelve en la red interna. El volumen `drupal_files` guarda los ficheros subidos aunque se recree el contenedor. El *healthcheck* pide la página de acceso de Drupal. Le damos 3 minutos de margen (`start_period`) porque la primera vez se instala Drupal.
+
+**`db`**
+```yaml
+  db:
+    image: mariadb:11.8
+    environment: (base de datos, usuario y contraseñas desde .env)
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+```
+MariaDB oficial, rama 11.8, que es una versión de soporte largo (LTS). Fijamos la versión para que una actualización no cambie la base de datos sin que lo decidamos. Los datos van en el volumen `db_data`. El *healthcheck* usa el script que trae la propia imagen y solo da la base de datos por lista cuando acepta conexiones.
+
+**`ollama`**
+```yaml
+  ollama:
+    image: ollama/ollama:0.40.19
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+```
+Servidor de IA local, con una versión fija. No publica ningún puerto: solo Drupal lo usa, por la red interna. Los modelos se guardan en `ollama_data`, así no se vuelven a descargar en cada arranque.
+
+**`ollama-init`**
+```yaml
+  ollama-init:
+    image: ollama/ollama:0.40.19
+    environment:
+      OLLAMA_HOST: ollama:11434
+    entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-qwen3:0.6b}"]
+    restart: "no"
+```
+Contenedor de un solo uso. Cuando `ollama` está listo, le pide que descargue el modelo `qwen3:0.6b` y termina. Si el modelo ya está en el volumen, acaba en pocos segundos.
+
+```yaml
+volumes:
+  drupal_files:
+  db_data:
+  ollama_data:
+```
+Los tres volúmenes con nombre que conservan los datos entre reinicios.
+
+#### `nginx/default.conf`
+
+```nginx
+location / {
+    proxy_pass http://drupal:8080;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 300s;
+}
+```
+Nginx reenvía todas las peticiones al puerto 8080 del contenedor `drupal`:
+- Pasa el `Host` original, para que Drupal compruebe sus *trusted hosts*.
+- Pasa la IP real del visitante (`X-Real-IP` y `X-Forwarded-For`), para que en Drupal no aparezca siempre la IP del proxy.
+- Pasa el protocolo original (`X-Forwarded-Proto`).
+- Sube el tiempo de espera a 300 segundos, porque al comentar un artículo Drupal espera la respuesta de Ollama, que puede tardar.
+- Con `client_max_body_size 32m` se pueden subir ficheros de hasta 32 MB.
+
+#### `.env.example`
+
+Tiene todas las variables con valores de ejemplo. El `.env` real lo hemos creado en la máquina a partir de esta plantilla, con contraseñas y `hash_salt` aleatorios (`openssl rand -hex`) y permisos 600. `.gitignore` lo excluye. `DRUPAL_TRUSTED_HOSTS` lleva los nombres con los que se puede entrar en la web: `localhost` y la IP de la máquina de ISARD (192.168.120.98). Va entre comillas simples para que Compose no interprete los `$` de las expresiones regulares.
+
+#### Despliegue
+
+Desde `despliegue/test/`:
+
+```bash
+docker compose up -d
+```
+
+El orden de arranque lo controlan los `depends_on` con `service_healthy`: primero `db` y `ollama`, después `drupal` (que instala Drupal y activa el módulo) y al final `proxy`.
+
+![Figura 6. Servicios del entorno de test en marcha](capturas/ex2-06-compose-up.png)
+*Figura 6. Servicios del entorno de test en marcha. Solo el proxy publica un puerto (0.0.0.0:80). Los puertos de `drupal`, `db` y `ollama` solo se ven dentro de la red de Docker.*
+
+En la figura 6, `drupal` muestra `80/tcp, 8080/tcp`. El 80 viene declarado en la imagen base, pero Apache ya no escucha en él, y ninguno de los dos está publicado.
+
+![Figura 7. Modelo qwen3:0.6b descargado en Ollama](capturas/ex2-07-modelo-descargado.png)
+*Figura 7. Modelo qwen3:0.6b descargado en Ollama por `ollama-init`.*
+
+![Figura 8. Módulo cc_sentiment activado](capturas/ex2-08-modulo-activado.png)
+*Figura 8. El módulo cc_sentiment aparece activado (Enabled) en el Drupal del entorno de test.*
+
+![Figura 9. Drupal a través del proxy Nginx](capturas/ex2-09-drupal-por-proxy.png)
+*Figura 9. Drupal servido a través del proxy Nginx en la IP de la máquina de ISARD (http://192.168.120.98/).*
 
 ### 1.5 Pruebas funcionales
 <!-- PENDIENTE: C4 (tabla: n.º · prueba · pasos · resultado esperado · resultado obtenido · captura) -->

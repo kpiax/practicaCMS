@@ -9,10 +9,10 @@ Formato de cada paso terminado: `- [x] A3 · Construir con el módulo provisiona
 - [x] A4 · Explicación línea a línea del Dockerfile (en el documento) · 2026-12-02
 
 ## Fase B · Entorno de test en ISARD (Ej. 2)
-- [ ] B1 · despliegue/test/docker-compose.yml
-- [ ] B2 · despliegue/test/.env.example
-- [ ] B3 · Desplegar en ISARD
-- [ ] B4 · Explicación del compose de test
+- [x] B1 · despliegue/test/docker-compose.yml · 2026-12-02
+- [x] B2 · despliegue/test/.env.example · 2026-12-02
+- [x] B3 · Desplegar en ISARD · 2026-12-02
+- [x] B4 · Explicación del compose de test · 2026-12-02
 
 ## Fase C · Integración del plugin y pruebas (Ej. 2)
 - [ ] C1 · Plugin traído a la rama docker

@@ -1,0 +1,5 @@
+# Captura: ex2-07-modelo-descargado
+# Fecha:   2026-12-02 23:33:25
+isard@ubuntu:~/Escritorio/practicaCMS/despliegue/test$ docker compose exec ollama ollama list
+NAME          ID              SIZE      MODIFIED      
+qwen3:0.6b    7df6b6e09427    522 MB    6 seconds ago    

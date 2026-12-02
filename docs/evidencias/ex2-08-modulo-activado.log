@@ -1,0 +1,8 @@
+# Captura: ex2-08-modulo-activado
+# Fecha:   2026-12-02 23:33:28
+isard@ubuntu:~/Escritorio/practicaCMS/despliegue/test$ docker compose exec drupal drush pm:list --filter=cc_sentiment
+ ---------------- ----------------------------- --------- --------- 
+  Package          Name                          Status    Version  
+ ---------------- ----------------------------- --------- --------- 
+  Coll & Capitán   CC Sentiment (cc_sentiment)   Enabled            
+ ---------------- ----------------------------- --------- --------- 

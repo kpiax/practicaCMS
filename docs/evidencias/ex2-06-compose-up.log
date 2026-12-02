@@ -1,0 +1,8 @@
+# Captura: ex2-06-compose-up
+# Fecha:   2026-12-02 23:33:23
+isard@ubuntu:~/Escritorio/practicaCMS/despliegue/test$ docker compose ps
+NAME               IMAGE                           COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+cc-test-db-1       mariadb:11.8                    "docker-entrypoint.s…"   db        5 minutes ago   Up 5 minutes (healthy)   3306/tcp
+cc-test-drupal-1   oriolcoll7/cc-sentiment:0.1.0   "cc-entrypoint.sh ap…"   drupal    5 minutes ago   Up 5 minutes (healthy)   80/tcp, 8080/tcp
+cc-test-ollama-1   ollama/ollama:0.40.19           "/bin/ollama serve"      ollama    5 minutes ago   Up 5 minutes (healthy)   11434/tcp
+cc-test-proxy-1    nginx:1.30-alpine               "/docker-entrypoint.…"   proxy     5 minutes ago   Up 5 minutes             0.0.0.0:80->80/tcp, [::]:80->80/tcp
