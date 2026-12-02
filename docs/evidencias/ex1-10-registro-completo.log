@@ -1,0 +1,11 @@
+# Captura: ex1-10-registro-completo
+# Fecha:   2026-12-02 23:20:46
+isard@alexcapitan:~/practicaCMS$ docker compose exec db sh -c 'mariadb -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE" -t -e "SELECT id, cid, LEFT(text,40), sentiment, LEFT(response,60), status FROM cc_sentiment_log"'
++----+-----+-------------------------------------------+-------------+----------------------------------------------------------------+--------+
+| id | cid | LEFT(text,40)                             | sentiment   | LEFT(response,60)                                              | status |
++----+-----+-------------------------------------------+-------------+----------------------------------------------------------------+--------+
+|  1 |  21 | Moltes gràcies per l'article! M'ha aclar  | alegria     | Moltes gràcies pel vostre comentari. Ens alegra que l'articl   | ok     |
+|  2 |  23 | Estic molt molest i enfadat: fa tres set  | enuig       | Gràcies pel comentari. Lamentem les molèsties. Escriviu-nos    | ok     |
+|  3 |  25 | Voldria saber si el termini de prescripc  | neutralitat | Moltes gràcies pel vostre comentari. Cada cas és diferent: u   | ok     |
+|  4 |  27 | Prova amb Ollama sense connexió.          | NULL        | NULL                                                           | error  |
++----+-----+-------------------------------------------+-------------+----------------------------------------------------------------+--------+
