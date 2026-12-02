@@ -20,6 +20,7 @@ Siempre que lances `docker compose`, usa `-f docker-compose.dev.yml`. Abreviado 
 Si algo no coincide, explica la diferencia y propón el cambio. Como el fichero es de Oriol, no lo apliques sin la confirmación de Alex, y apúntalo como petición para Oriol.
 
 **A3. Levantar el entorno.**
+- Si no existe `.env`, créalo a partir de `.env.example` y sustituye las dos contraseñas por valores aleatorios (`openssl rand -hex 16`). No muestres el contenido de `.env`.
 - Ejecuta `dc up -d`.
 - Captura `ex1-01-contenedores-desarrollo` con `dc ps`.
 

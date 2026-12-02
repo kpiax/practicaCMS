@@ -33,7 +33,7 @@ Fuera del alcance: Ejercicio 3 (alta disponibilidad) y vídeo de reunión con el
 
 | Qué | Valor |
 |---|---|
-| Imagen base de Drupal | `<RELLENAR: la misma que en la Parte 1, p. ej. drupal:10-apache>` |
+| Imagen base de Drupal | `drupal:11-apache` |
 | Usuario de DockerHub | `<RELLENAR>` |
 | Nombre de la imagen | `<usuario de DockerHub>/cc-sentiment` |
 | Nombre del módulo | `cc_sentiment` |
