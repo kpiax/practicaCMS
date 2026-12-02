@@ -2,9 +2,6 @@
 
 Formato de cada paso terminado: `- [x] A3 · Construir con el módulo provisional · 2026-12-03`
 
-## Paso 0 · Máquinas del Ejercicio 3 (antes de empezar)
-- [ ] 0 · srv1, srv2 y srv3 creadas, en la misma red y con acceso SSH desde esta máquina
-
 ## Fase A · Imagen Docker propia (Ej. 2)
 - [ ] A1 · Requisitos de la máquina
 - [ ] A2 · Dockerfile, settings.php, entrypoint y .dockerignore
@@ -23,17 +20,9 @@ Formato de cada paso terminado: `- [x] A3 · Construir con el módulo provisiona
 - [ ] C3 · Entorno de test redesplegado
 - [ ] C4 · Pruebas funcionales P1–P4
 
-## Fase D · Alta disponibilidad (Ej. 3)
-- [ ] D1 · Comprobar las máquinas y el acceso SSH
-- [ ] D2 · srv1: base de datos y NFS
-- [ ] D3 · srv4: Ollama, réplica y balanceador
-- [ ] D4 · srv2 y srv3: instancias de Drupal
-- [ ] D5 · Pruebas de tolerancia a fallos HA1–HA4
-- [ ] D6 · Diagrama y procedimiento de despliegue
-
 ## Fase E · Documentación y presentación (Ej. 4)
 - [ ] E1 · Buenas prácticas del Dockerfile
-- [ ] E2 · Arquitectura de despliegue (test y producción)
+- [ ] E2 · Arquitectura de despliegue (test)
 - [ ] E3 · Enlace a DockerHub y despliegue desde cero
 - [ ] E4 · Planificación
 - [ ] E5 · Guion de la reunión con el cliente (vídeo grabado: [ ])
@@ -42,9 +31,6 @@ Formato de cada paso terminado: `- [x] A3 · Construir con el módulo provisiona
 
 ## Enlace a DockerHub
 <!-- https://hub.docker.com/r/<usuario>/cc-sentiment -->
-
-## IPs de los servidores (Ej. 3)
-<!-- srv1: · srv2: · srv3: · srv4: -->
 
 ## Peticiones para Alex
 <!-- Formato: - [ ] fecha · qué hace falta y por qué -->
