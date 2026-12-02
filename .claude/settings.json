@@ -27,12 +27,19 @@
       "Bash(echo:*)",
       "Bash(whoami:*)",
       "Bash(hostname:*)",
-      "Bash(ip a:*)"
+      "Bash(ip a:*)",
+      "Bash(git merge:*)",
+      "Bash(git pull:*)",
+      "Bash(git push origin main:*)",
+      "Bash(ssh:*)",
+      "Bash(scp:*)",
+      "Bash(ss -ltnp:*)",
+      "Bash(openssl rand:*)",
+      "Bash(cp .env.example:*)"
     ],
     "deny": [
       "Bash(git push --force:*)",
       "Bash(git push -f:*)",
-      "Bash(git push origin main:*)",
       "Bash(docker volume rm:*)",
       "Bash(docker system prune:*)",
       "Bash(docker volume prune:*)",
