@@ -116,16 +116,16 @@ Commit y `git push origin docker`.
 
 **E1. Buenas prácticas del Dockerfile** (apartado 1.2): una tabla con tres columnas (práctica, cómo se aplica y por qué) para los seis puntos del enunciado.
 
-**E2. Arquitectura de despliegue** (apartado 3): diagrama Mermaid del entorno de test (proxy → drupal → db / ollama) y descripción del flujo de una petición.
+**E2. Arquitectura de despliegue** (apartado 2): diagrama Mermaid del entorno de test (proxy → drupal → db / ollama) y descripción del flujo de una petición.
 
 **E3. Enlace a DockerHub** y el comando para reproducir el despliegue de test desde cero (apartado 1.3).
 
-**E4. Planificación** (apartado 4): una tabla con las tareas de la Parte 2 hechas por Oriol (tarea, fechas de inicio y fin, horas estimadas y responsable), sacada de las fechas de `estado/oriol.md`. Es para pasarla al Gantt y a la herramienta de seguimiento.
+**E4. Planificación** (apartado 3): una tabla con las tareas de la Parte 2 hechas por Oriol (tarea, fechas de inicio y fin, horas estimadas y responsable), sacada de las fechas de `estado/oriol.md`. Es para pasarla al Gantt y a la herramienta de seguimiento.
 
-**E5. Guion de tu parte del vídeo de la reunión con el cliente** (Ejercicio 4B, apartado 5): máximo 5 minutos, compartiendo tu pantalla. Explica la arquitectura de despliegue del entorno de test y enseña las pruebas funcionales.
+**E5. Guion de tu parte del vídeo de la reunión con el cliente** (Ejercicio 4B, apartado 4): máximo 5 minutos, compartiendo tu pantalla. Explica la arquitectura de despliegue del entorno de test y enseña las pruebas funcionales.
 → ACCIÓN TUYA: grabar la reunión en Google Meet con Alex.
 
-**E6. Preparación de la defensa** (apartado 6): de 10 a 15 preguntas probables con respuestas cortas, sobre todas las partes del proyecto (también el plugin: léelo en `origin/plugin`).
+**E6. Preparación de la defensa** (apartado 5): de 10 a 15 preguntas probables con respuestas cortas, sobre todas las partes del proyecto (también el plugin: léelo en `origin/plugin`).
 
 **E7. Revisión final.**
 - Comprueba que cada captura citada existe y viceversa.
