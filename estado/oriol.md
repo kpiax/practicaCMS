@@ -32,10 +32,13 @@ Formato de cada paso terminado: `- [x] A3 · Construir con el módulo provisiona
 ## Notas
 - 2026-12-02 · La captura `ex2-10` es la página de módulos en la web (extra). Las capturas de la Fase C van una posición más allá de lo que dice el rol: `ex2-11-build-final`, `ex2-12-push-dockerhub`, `ex2-13-dockerhub-web` y `ex2-14` a `ex2-17` para P1–P4.
 
+- 2026-12-02 · En el Drupal de test hay dos artículos en catalán con los comentarios abiertos, para las pruebas P1–P4: node/3 (accidente de tráfico) y node/4 (contrato de alquiler).
+
 ## Enlace a DockerHub
 https://hub.docker.com/r/oriolcoll7/cc-sentiment (aún sin subir; se sube en C2)
 
 ## Peticiones para Alex
 <!-- Formato: - [ ] fecha · qué hace falta y por qué -->
+- [ ] 2026-12-02 · **Drupal 11.4 ya no crea el tipo «Article» al instalar con el perfil `standard`** (no hay ningún tipo de contenido ni comentarios). En tu entorno de desarrollo, aplícalo con `drush recipe core/recipes/article_comment`. La imagen ya lo hace sola al instalar (`docker/entrypoint.sh`). Si tu módulo crea o necesita algo más del tipo `article`, dímelo en «Notas para la integración».
 - [ ] 2026-12-02 · **No hacemos el Ejercicio 3 (alta disponibilidad).** Lo he quitado en `main` de `CLAUDE.md`, el `README.md`, `roles/ORIOL.md` y `roles/ALEX.md`. En tu rol cambian tres cosas de D8: el apartado 3 de la memoria ya no tiene entorno de producción, la entrega va de los Ejercicios 1, 2 y 4 indicando que el 3 no se ha hecho, y en la defensa ya no está la pregunta del balanceador. Haz `git merge origin/main` en `plugin` para recibirlo.
 - [ ] 2026-12-02 · Contrato: el usuario de DockerHub es `oriolcoll7` (ya está en `CLAUDE.md`). La imagen es `oriolcoll7/cc-sentiment`.

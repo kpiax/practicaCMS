@@ -120,6 +120,7 @@ Cada vez que arranca el contenedor, el script hace lo siguiente:
 1. Comprueba que existen las variables obligatorias. Si falta alguna, se para con un mensaje claro.
 2. Espera a que MariaDB responda (hasta 2 minutos) y cuenta las tablas de la base de datos.
 3. Si la base de datos está vacía, instala Drupal con `drush site:install standard`. Los datos del administrador salen de las variables `DRUPAL_ADMIN_*`. Si ya hay tablas, **no reinstala nunca**, para no perder datos.
+   Después de instalar aplica la *recipe* `core/recipes/article_comment`, que crea el tipo de contenido «Article» con comentarios. Desde Drupal 11.4 el perfil `standard` ya no lo crea, y el módulo trabaja con los comentarios de los artículos.
 4. Activa el módulo con `drush en cc_sentiment -y`.
 5. Si existen `OLLAMA_API_URL` u `OLLAMA_MODEL`, guarda su valor en `cc_sentiment.settings` con `drush cset`.
 6. Vacía la caché de Drupal y arranca Apache con `exec`. Así Apache pasa a ser el proceso principal del contenedor y recibe directamente las señales de parada.
@@ -369,6 +370,7 @@ En la web de administración (Ampliar, `/admin/modules`) el módulo también apa
 | Aviso AH00558 de Apache en los logs. | Apache no tenía `ServerName`. | Lo fijamos en el `RUN` del Dockerfile. |
 | Compose podía interpretar los `$` de `DRUPAL_TRUSTED_HOSTS` como variables. | En `.env`, Compose sustituye las variables de los valores que no van entre comillas. | Ponemos el valor entre comillas simples, que Compose lee de forma literal. |
 | No podíamos entrar como `admin` en el Drupal de test. | La contraseña es aleatoria y está solo en `.env`, así que la escribimos mal. | Entramos con un enlace de un solo uso (`drush user:login`) y cambiamos la contraseña desde la web. |
+| Los artículos de prueba daban error 500 y no se podía comentar. | En Drupal 11.4 el perfil `standard` ya no crea ningún tipo de contenido: no existían ni «Article» ni los comentarios. | Hemos aplicado la *recipe* `core/recipes/article_comment` en el entorno de test y la hemos añadido al `entrypoint.sh`, para que cada instalación nueva de la imagen la aplique sola. Lo hemos comprobado con una instalación desde cero. |
 | En la página de módulos no se veía `cc_sentiment`. | La página es muy larga y empieza por el bloque «Core». | Repetimos la captura con un ancla (`#edit-modules-coll-capitn`) que abre la página en el paquete del módulo. |
 
 ---

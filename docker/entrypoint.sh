@@ -45,6 +45,8 @@ if [ "$num" -eq 0 ]; then
     --account-pass="$DRUPAL_ADMIN_PASSWORD" \
     --account-mail="${DRUPAL_ADMIN_MAIL:-admin@example.com}" \
     --site-mail="${DRUPAL_ADMIN_MAIL:-admin@example.com}"
+  echo "[cc-sentiment] Creando el tipo de contenido article con comentarios"
+  drush recipe core/recipes/article_comment
 else
   echo "[cc-sentiment] Drupal ya instalado ($num tablas): no se reinstala"
 fi
