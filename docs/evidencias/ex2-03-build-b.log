@@ -1,0 +1,25 @@
+# Captura: ex2-03-build-b
+# Fecha:   2026-12-02 23:21:19
+isard@ubuntu:~/Escritorio/practicaCMS$ docker build --no-cache -t oriolcoll7/cc-sentiment:0.1.0 . 2>&1 | tail -n 22
+Step 7/12 : COPY --chown=root:root docker/entrypoint.sh /usr/local/bin/cc-entrypoint.sh
+ ---> 00cdba7e514e
+Step 8/12 : COPY --chown=www-data:www-data modules/custom/cc_sentiment /opt/drupal/web/modules/custom/cc_sentiment
+ ---> 17a31351099f
+Step 9/12 : USER www-data
+ ---> Running in e80276a3199c
+ ---> Removed intermediate container e80276a3199c
+ ---> 2426fb5f7ccc
+Step 10/12 : EXPOSE 8080
+ ---> Running in b5e81e848f36
+ ---> Removed intermediate container b5e81e848f36
+ ---> 532fc4b8e375
+Step 11/12 : ENTRYPOINT ["cc-entrypoint.sh"]
+ ---> Running in a34fea53d662
+ ---> Removed intermediate container a34fea53d662
+ ---> a8e6fe8c8737
+Step 12/12 : CMD ["apache2-foreground"]
+ ---> Running in 1e1de06793dc
+ ---> Removed intermediate container 1e1de06793dc
+ ---> 90e31baef461
+Successfully built 90e31baef461
+Successfully tagged oriolcoll7/cc-sentiment:0.1.0

@@ -1,0 +1,13 @@
+.git
+.gitignore
+.rol
+docs/
+estado/
+roles/
+herramientas/
+despliegue/
+.claude/
+*.md
+.env*
+docker-compose*.yml
+themes/

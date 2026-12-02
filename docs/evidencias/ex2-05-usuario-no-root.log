@@ -1,0 +1,4 @@
+# Captura: ex2-05-usuario-no-root
+# Fecha:   2026-12-02 23:20:36
+isard@ubuntu:~/Escritorio/practicaCMS$ docker run --rm --entrypoint id oriolcoll7/cc-sentiment:0.1.0
+uid=33(www-data) gid=33(www-data) groups=33(www-data)

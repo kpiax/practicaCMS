@@ -3,10 +3,10 @@
 Formato de cada paso terminado: `- [x] A3 · Construir con el módulo provisional · 2026-12-03`
 
 ## Fase A · Imagen Docker propia (Ej. 2)
-- [ ] A1 · Requisitos de la máquina
-- [ ] A2 · Dockerfile, settings.php, entrypoint y .dockerignore
-- [ ] A3 · Construir con el módulo provisional
-- [ ] A4 · Explicación línea a línea del Dockerfile (en el documento)
+- [x] A1 · Requisitos de la máquina · 2026-12-02
+- [x] A2 · Dockerfile, settings.php, entrypoint y .dockerignore · 2026-12-02
+- [x] A3 · Construir con el módulo provisional · 2026-12-02
+- [x] A4 · Explicación línea a línea del Dockerfile (en el documento) · 2026-12-02
 
 ## Fase B · Entorno de test en ISARD (Ej. 2)
 - [ ] B1 · despliegue/test/docker-compose.yml
@@ -30,7 +30,7 @@ Formato de cada paso terminado: `- [x] A3 · Construir con el módulo provisiona
 - [ ] E7 · Revisión final
 
 ## Enlace a DockerHub
-<!-- https://hub.docker.com/r/<usuario>/cc-sentiment -->
+https://hub.docker.com/r/oriolcoll7/cc-sentiment (aún sin subir; se sube en C2)
 
 ## Peticiones para Alex
 <!-- Formato: - [ ] fecha · qué hace falta y por qué -->

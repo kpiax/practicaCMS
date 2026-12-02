@@ -1,0 +1,16 @@
+# Captura: ex2-02-dockerignore
+# Fecha:   2026-12-02 23:19:41
+isard@ubuntu:~/Escritorio/practicaCMS$ cat .dockerignore
+.git
+.gitignore
+.rol
+docs/
+estado/
+roles/
+herramientas/
+despliegue/
+.claude/
+*.md
+.env*
+docker-compose*.yml
+themes/
