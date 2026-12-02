@@ -591,7 +591,22 @@ $this->entityTypeManager->getStorage('comment')->create([
 <!-- PENDIENTE: D5 -->
 
 ## 4. Guion del vídeo de demostración
-<!-- PENDIENTE: D3 -->
+
+Duración prevista: unos 4 minutos. Se graba la pantalla de la máquina de ISARD con dos ventanas preparadas: el navegador (sesión de `client_prova` en una ventana normal y la del administrador en otra) y una terminal en la carpeta del proyecto.
+
+**Antes de grabar:** entorno levantado (`docker compose ps`), artículo «Què fer si reps una carta de reclamació de deute» abierto y una consulta de la tabla preparada en la terminal:
+`docker compose exec db sh -c 'mariadb -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE" -t -e "SELECT id, cid, LEFT(text,30) AS text, sentiment, LEFT(response,45) AS response, status FROM cc_sentiment_log ORDER BY id DESC LIMIT 3"'`
+
+| Tiempo | Qué se enseña | Qué se dice |
+|---|---|---|
+| 0:00–0:30 | El artículo del blog en el frontal. | «Somos el equipo del proyecto de Coll & Capitán Advocats. Vamos a enseñar el módulo CC Sentiment: cuando un cliente comenta un artículo, una IA local analiza el sentimiento y publica una respuesta adaptada.» |
+| 0:30–1:15 | **1. Un usuario crea un comentario.** Con la sesión de `client_prova`, escribir en el artículo: «Moltes gràcies per l'article, m'ha estat molt útil per entendre què he de fer.» y pulsar «Desa». | «Estamos conectados como un cliente registrado. Escribimos un comentario de agradecimiento. Al guardarlo, Drupal ejecuta nuestro hook y el módulo llama a Ollama. Tarda unos segundos porque el modelo se ejecuta en CPU.» |
+| 1:15–2:00 | **2. Texto guardado en la tabla.** En la terminal, ejecutar la consulta preparada. Señalar la columna `text`. | «El texto del comentario se ha guardado en nuestra tabla propia, cc_sentiment_log, sin etiquetas HTML y como máximo con 500 caracteres.» |
+| 2:00–2:30 | **3. Etiqueta de sentimiento.** En la misma salida, señalar `sentiment` y `status = ok`. | «La IA lo ha clasificado como alegria, una de las etiquetas configuradas. El estado ok indica que todo el proceso ha terminado bien.» |
+| 2:30–3:15 | **4. Respuesta publicada.** Volver al navegador y bajar hasta el comentario: debajo aparece la «Resposta automàtica» de `assistent_cc`. | «La respuesta se ha publicado como contestación dentro del hilo, firmada por el usuario assistent_cc. Tiene un tono de agradecimiento porque el sentimiento era alegria, y no da asesoramiento jurídico concreto.» |
+| 3:15–4:00 | **5. Panel de configuración.** Con la sesión del administrador, abrir Configuració → Serveis web → CC Sentiment. Recorrer los campos. | «Desde este panel el despacho puede cambiar las etiquetas de sentimiento, la URL de la API de Ollama, el modelo y los dos prompts, sin tocar el código. Los prompts tienen que contener sus variables; si no, el formulario no deja guardar. Los cambios se aplican al siguiente comentario.» |
+
+Si sobra tiempo, se puede añadir un segundo comentario de queja para enseñar una respuesta con disculpas.
 
 ## 5. Preparación de la defensa
 <!-- PENDIENTE: D7 -->
