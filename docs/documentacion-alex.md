@@ -66,7 +66,12 @@ Después hemos instalado Drupal 11.4 con `drush site:install standard --locale=c
 - **El perfil `standard` de Drupal 11.4 ya no crea el tipo `article` ni activa el módulo `comment`.** En esta versión esas piezas se han pasado a *recipes* de core. Lo hemos visto al intentar configurar los comentarios del artículo («Bundle 'article' does not exist»). Solución: aplicar la recipe de core `article_comment` con `drush recipe core/recipes/article_comment`, que crea el tipo `article`, activa `comment` y añade el campo de comentarios al artículo. También hemos borrado un nodo de prueba que se había guardado con un tipo inexistente antes de aplicar la recipe.
 
 ### 1.2 Elemento capturado y justificación
-<!-- PENDIENTE: D1 -->
+
+Hemos elegido capturar los **comentarios de los artículos del blog jurídico** (comentarios en nodos de tipo `article`).
+
+- **Encaja con el negocio:** los clientes y lectores del despacho comentan los artículos para plantear dudas, agradecer la información o quejarse. Es el punto de contacto público donde una respuesta rápida y con el tono adecuado mejora la imagen y la atención del despacho.
+- **Encaja con Drupal:** los comentarios son entidades del núcleo, con un hook propio (`hook_comment_insert`) que se ejecuta cuando se guarda un comentario nuevo. Además, admiten hilos, de modo que la respuesta automática se publica justo debajo del comentario al que contesta.
+- **Texto adecuado para la IA:** son textos cortos y escritos por personas, en los que tiene sentido detectar una emoción. Otros elementos, como el contenido de los nodos, los escribe el propio despacho y no tiene sentido analizarlos.
 
 ### 1.3 Tarea 1 · Captura y persistencia del texto
 
@@ -207,24 +212,378 @@ Nos hemos quedado con la última. Dos detalles han sido clave: la salida estruct
 ## 2. Ejercicio 4 · Documentación del plugin para la memoria
 
 ### 2.1 Descripción funcional
-<!-- PENDIENTE: D2 -->
+
+El módulo **CC Sentiment** (`cc_sentiment`) añade al blog del despacho una atención automática a los comentarios:
+
+1. Un cliente registrado publica un comentario en un artículo.
+2. El módulo guarda el texto del comentario en una tabla propia.
+3. Envía el texto a un modelo de IA local (Ollama, `qwen3:0.6b`), que lo clasifica en una de las etiquetas configuradas: `alegria`, `malestar`, `neutralitat`, `enuig` o `sorpresa`.
+4. Pide al mismo modelo una respuesta breve (máximo 200 caracteres) con el tono adecuado a ese sentimiento.
+5. Publica la respuesta como contestación al comentario, firmada por el usuario `assistent_cc` y con el asunto «Resposta automàtica».
+
+El administrador puede cambiar desde un panel las etiquetas, la dirección de la API, el modelo y los dos prompts, sin tocar el código. Si la IA no está disponible, el comentario del cliente se publica igualmente y el fallo queda registrado.
 
 ### 2.2 Documentación técnica
-<!-- PENDIENTE: D2 (ficheros, servicios, tabla, diagrama de flujo) -->
+
+#### Ficheros
+
+| Fichero | Función |
+|---|---|
+| `cc_sentiment.info.yml` | Datos del módulo. Compatible con Drupal 10 y 11; depende de `node` y `comment`. |
+| `cc_sentiment.install` | `hook_schema()` (tabla `cc_sentiment_log`), `hook_install()` (crea `assistent_cc`) y `hook_uninstall()` (lo elimina). |
+| `cc_sentiment.module` | `hook_comment_insert()`: pasa cada comentario nuevo al servicio `cc_sentiment.processor`. |
+| `cc_sentiment.routing.yml` | Ruta del panel `/admin/config/services/cc-sentiment`, con el permiso `administer site configuration`. |
+| `cc_sentiment.links.menu.yml` | Enlace al panel en Configuració → Serveis web. |
+| `cc_sentiment.services.yml` | Declara los servicios del módulo y el canal de log `cc_sentiment`. |
+| `config/install/cc_sentiment.settings.yml` | Valores por defecto de la configuración. |
+| `config/schema/cc_sentiment.schema.yml` | Tipos de cada clave de la configuración. |
+| `src/Form/SettingsForm.php` | Formulario del panel (`ConfigFormBase`) con sus validaciones. |
+| `src/OllamaClient.php` | Peticiones HTTP a la API `/api/generate` de Ollama. |
+| `src/OllamaException.php` | Excepción para los errores de comunicación con Ollama. |
+| `src/SentimentProcessor.php` | Orquesta el proceso: guardar → analizar → responder → publicar. |
+
+#### Servicios
+
+| Servicio | Clase | Dependencias |
+|---|---|---|
+| `logger.channel.cc_sentiment` | canal de log de Drupal | — |
+| `cc_sentiment.ollama_client` | `OllamaClient` | `http_client`, `config.factory`, canal de log |
+| `cc_sentiment.processor` | `SentimentProcessor` | `database`, `config.factory`, `state`, `entity_type.manager`, `datetime.time`, `cc_sentiment.ollama_client`, canal de log |
+
+Las dependencias se inyectan por el constructor, como recomienda Drupal, en lugar de llamar a `\Drupal::service()` dentro de las clases. Así el código es más fácil de probar y de cambiar.
+
+#### Tabla `cc_sentiment_log`
+
+| Campo | Tipo | Contenido |
+|---|---|---|
+| `id` | serial | Clave primaria. |
+| `cid` | int | Id del comentario original. |
+| `nid` | int | Id del artículo. |
+| `uid` | int | Autor del comentario. |
+| `text` | varchar(500) | Texto capturado, sin HTML. |
+| `sentiment` | varchar(64) | Etiqueta detectada (NULL hasta que se analiza). |
+| `response` | varchar(255) | Respuesta generada (NULL hasta que se genera). |
+| `status` | varchar(16) | `pendent`, `ok` o `error`. |
+| `created` / `changed` | int | Fechas de creación y de última modificación. |
+
+#### Configuración
+
+`cc_sentiment.settings`, con las claves `sentiments`, `api_url`, `model`, `prompt_sentiment` y `prompt_response` (ver apartado 1.4). El uid de `assistent_cc` se guarda en el State API (`cc_sentiment.bot_uid`), porque es un dato propio de cada instalación y no se debe exportar con la configuración.
+
+#### Diagrama de flujo
+
+```mermaid
+flowchart TD
+    A[El cliente publica un comentario] --> B[Drupal guarda el comentario]
+    B --> C[hook_comment_insert]
+    C --> D{¿Autor assistent_cc<br/>o nodo que no es article?}
+    D -- Sí --> Z[No se hace nada]
+    D -- No --> E[Quitar HTML y cortar a 500 caracteres]
+    E --> F[INSERT en cc_sentiment_log<br/>status = pendent]
+    F --> G[Ollama: análisis de sentimiento<br/>format enum, temperatura 0]
+    G --> H[Validar la etiqueta<br/>UPDATE sentiment]
+    H --> I[Ollama: generar respuesta]
+    I --> J[Limpiar y cortar a 200 caracteres<br/>UPDATE response]
+    J --> K[Crear comentario hijo<br/>autor assistent_cc]
+    K --> L[UPDATE status = ok]
+    G -. error .-> X[UPDATE status = error<br/>registro en el log]
+    I -. error .-> X
+    K -. error .-> X
+```
 
 ### 2.3 Guía de instalación y uso
-<!-- PENDIENTE: D2 -->
+
+#### Requisitos
+
+- Drupal 10 u 11 con los módulos `node` y `comment` activos y un tipo de contenido `article` con un campo de comentarios. En Drupal 11.4, si el sitio se ha instalado con el perfil `standard`, hay que aplicar antes la recipe de core: `drush recipe core/recipes/article_comment`.
+- Un servidor Ollama accesible desde Drupal, con el modelo descargado (`ollama pull qwen3:0.6b`). Hace falta una versión de Ollama con salida estructurada (campo `format`).
+- Drush, para activar el módulo desde la terminal.
+
+#### Instalación
+
+1. Copiar la carpeta `cc_sentiment` en `web/modules/custom/`.
+2. Activar el módulo: `drush en cc_sentiment -y` y `drush cr`. Se crean la tabla `cc_sentiment_log` y el usuario `assistent_cc`.
+3. Dar a los usuarios autenticados los permisos `access comments`, `post comments` y `skip comment approval`. Si los comentarios necesitan aprobación, la respuesta automática también se guarda sin publicar, igual que el comentario original.
+4. Revisar la configuración en **Configuració → Serveis web → CC Sentiment** y adaptar la `api_url` al nombre o la IP del servidor de Ollama.
+
+#### Uso
+
+- **Cliente:** escribe un comentario en un artículo. Al cabo de unos segundos, la página muestra su comentario y, debajo, la respuesta automática.
+- **Administrador:** desde el panel puede cambiar las etiquetas (una por línea), la URL de la API, el modelo y los prompts. Los cambios se aplican al siguiente comentario. Para consultar el historial: `SELECT * FROM cc_sentiment_log`. Los errores se ven en **Informes → Missatges recents**, filtrando por el tipo `cc_sentiment`.
+
+#### Desinstalación
+
+`drush pm:uninstall cc_sentiment` borra la tabla, la configuración y el usuario `assistent_cc`. Al borrar el usuario, Drupal también elimina las respuestas automáticas que había publicado.
 
 ### 2.4 Anexo · Código fuente comentado
 
 #### 2.4.1 Lectura de los parámetros de configuración
-<!-- PENDIENTE: D2 -->
+
+Los parámetros se leen en dos sitios: el formulario del panel, que los muestra y los guarda, y los servicios, que los leen cada vez que procesan un comentario.
+
+**Formulario del panel** (`src/Form/SettingsForm.php`, fragmento):
+
+```php
+protected function getEditableConfigNames(): array {
+  return ['cc_sentiment.settings'];
+}
+
+public function buildForm(array $form, FormStateInterface $form_state): array {
+  $config = $this->config('cc_sentiment.settings');
+
+  $form['sentiments'] = [
+    '#type' => 'textarea',
+    '#title' => $this->t('Sentiments'),
+    // A la configuració és una llista; al formulari, una etiqueta per línia.
+    '#default_value' => implode("\n", $config->get('sentiments') ?? []),
+    '#required' => TRUE,
+  ];
+  $form['api_url'] = [
+    '#type' => 'url',
+    '#title' => $this->t("URL de l'API d'Ollama"),
+    '#default_value' => $config->get('api_url'),
+    '#required' => TRUE,
+  ];
+  // ... model, prompt_sentiment i prompt_response, igual ...
+  return parent::buildForm($form, $form_state);
+}
+
+public function validateForm(array &$form, FormStateInterface $form_state): void {
+  // ...
+  $required = [
+    'prompt_sentiment' => ['{llista_sentiments}', '{text_usuari}'],
+    'prompt_response' => ['{sentiment}', '{text_usuari}'],
+  ];
+  foreach ($required as $field => $placeholders) {
+    $value = (string) $form_state->getValue($field);
+    foreach ($placeholders as $placeholder) {
+      if (!str_contains($value, $placeholder)) {
+        $form_state->setErrorByName($field, $this->t('El prompt ha de contenir @p.', ['@p' => $placeholder]));
+      }
+    }
+  }
+}
+
+public function submitForm(array &$form, FormStateInterface $form_state): void {
+  $this->config('cc_sentiment.settings')
+    ->set('sentiments', $this->parseSentiments($form_state->getValue('sentiments')))
+    ->set('api_url', trim($form_state->getValue('api_url')))
+    ->set('model', trim($form_state->getValue('model')))
+    ->set('prompt_sentiment', $form_state->getValue('prompt_sentiment'))
+    ->set('prompt_response', $form_state->getValue('prompt_response'))
+    ->save();
+  parent::submitForm($form, $form_state);
+}
+```
+
+Paso a paso:
+
+1. `getEditableConfigNames()` indica a `ConfigFormBase` qué objeto de configuración puede modificar el formulario: `cc_sentiment.settings`.
+2. `buildForm()` carga la configuración con `$this->config()` y pone el valor actual de cada clave como `#default_value`. La lista de sentimientos se convierte en texto, una etiqueta por línea, con `implode()`.
+3. `validateForm()` comprueba la URL y el modelo y, con el bucle del fragmento, que cada prompt contenga sus variables. Si falta alguna, `setErrorByName()` marca el campo en rojo y no se guarda nada.
+4. `submitForm()` vuelve a convertir el texto de los sentimientos en una lista (`parseSentiments()`: minúsculas, sin líneas vacías ni duplicados) y guarda todos los valores con `set()` y `save()`.
+
+**Lectura desde los servicios** (`src/SentimentProcessor.php` y `src/OllamaClient.php`):
+
+```php
+$config = $this->configFactory->get('cc_sentiment.settings');
+$sentiments = $config->get('sentiments') ?: ['neutralitat'];
+$prompt = strtr($config->get('prompt_sentiment'), [
+  '{llista_sentiments}' => implode(', ', $sentiments),
+  '{text_usuari}' => $text,
+]);
+```
+
+El servicio `config.factory` se inyecta en el constructor. La configuración se lee en cada llamada (no se guarda en una propiedad), de modo que un cambio del panel se aplica al siguiente comentario. Si la lista de sentimientos estuviera vacía, se usa `neutralitat` para no enviar un prompt sin etiquetas.
 
 #### 2.4.2 Captura del texto
-<!-- PENDIENTE: D2 -->
+
+**Hook** (`cc_sentiment.module`):
+
+```php
+function cc_sentiment_comment_insert(CommentInterface $comment): void {
+  \Drupal::service('cc_sentiment.processor')->process($comment);
+}
+```
+
+Drupal llama a `hook_comment_insert()` justo después de guardar un comentario nuevo, cuando ya tiene id. El hook solo pasa el comentario al servicio; toda la lógica está en la clase.
+
+**Servicio** (`src/SentimentProcessor.php`, fragmento):
+
+```php
+public function process(CommentInterface $comment): void {
+  if (!$this->applies($comment)) {
+    return;
+  }
+  $text = $this->extractText($comment);
+  if ($text === '') {
+    return;
+  }
+  // 1. Guardar el text capturat (estat "pendent").
+  $log_id = $this->saveCapture($comment, $text);
+  try {
+    // 2–4. Analitzar, respondre i publicar (apartat 2.4.3).
+  }
+  catch (\Throwable $e) {
+    $this->updateLog($log_id, ['status' => 'error']);
+    $this->logger->error('Error processant el comentari @cid: @msg', [...]);
+  }
+}
+
+protected function applies(CommentInterface $comment): bool {
+  $bot_uid = (int) $this->state->get('cc_sentiment.bot_uid', 0);
+  if ($bot_uid && (int) $comment->getOwnerId() === $bot_uid) {
+    return FALSE;
+  }
+  $entity = $comment->getCommentedEntity();
+  return $entity
+    && $entity->getEntityTypeId() === 'node'
+    && $entity->bundle() === 'article';
+}
+
+protected function extractText(CommentInterface $comment): string {
+  if (!$comment->hasField('comment_body') || $comment->get('comment_body')->isEmpty()) {
+    return '';
+  }
+  $raw = (string) $comment->get('comment_body')->value;
+  $text = html_entity_decode(strip_tags($raw), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+  $text = trim(preg_replace('/\s+/u', ' ', $text));
+  return mb_substr($text, 0, self::MAX_TEXT);
+}
+
+protected function saveCapture(CommentInterface $comment, string $text): int {
+  $now = $this->time->getRequestTime();
+  return (int) $this->database->insert('cc_sentiment_log')
+    ->fields([
+      'cid' => (int) $comment->id(),
+      'nid' => (int) $comment->getCommentedEntityId(),
+      'uid' => (int) $comment->getOwnerId(),
+      'text' => $text,
+      'status' => 'pendent',
+      'created' => $now,
+      'changed' => $now,
+    ])
+    ->execute();
+}
+```
+
+Paso a paso:
+
+1. `applies()` lee del State el uid de `assistent_cc`. Si el comentario es suyo, no se procesa: así sus respuestas no generan otra respuesta, y esta otra, y así sin fin.
+2. También comprueba que el comentario sea de un nodo de tipo `article`. Los comentarios de otros tipos de contenido se ignoran.
+3. `extractText()` lee el valor de `comment_body`, quita las etiquetas HTML con `strip_tags()`, convierte las entidades (`&amp;` → `&`), junta los espacios y corta el resultado a 500 caracteres con `mb_substr()`. Se usa `mb_substr()` y no `substr()` porque cuenta caracteres y no bytes, y así no parte letras como «à» o «ç».
+4. `saveCapture()` inserta la fila con la API de base de datos de Drupal (sin SQL escrito a mano, con los valores escapados) y devuelve su id, que se usa para ir actualizando la fila en los pasos siguientes.
+5. El resto del proceso va dentro de un `try/catch`: si algo falla, la fila queda en `error` y el comentario del cliente sigue guardado.
 
 #### 2.4.3 Envío a la API de IA y tratamiento de la respuesta
-<!-- PENDIENTE: D2 -->
+
+**Construcción y envío de la petición** (`src/OllamaClient.php`, fragmento):
+
+```php
+public function generate(string $prompt, ?array $format = NULL, float $temperature = 0.2): string {
+  $config = $this->configFactory->get('cc_sentiment.settings');
+  $url = $config->get('api_url');
+  $model = $config->get('model');
+
+  $body = [
+    'model' => $model,
+    'prompt' => $prompt,
+    'stream' => FALSE,
+    'think' => FALSE,
+    'options' => ['temperature' => $temperature],
+  ];
+  if ($format !== NULL) {
+    $body['format'] = $format;
+  }
+
+  try {
+    $response = $this->httpClient->request('POST', $url, [
+      'json' => $body,
+      'timeout' => 90,
+      'connect_timeout' => 5,
+    ]);
+  }
+  catch (GuzzleException $e) {
+    $this->logger->error("Error de connexió amb Ollama (@url): @msg", [...]);
+    throw new OllamaException("No s'ha pogut connectar amb Ollama: " . $e->getMessage(), 0, $e);
+  }
+
+  $data = json_decode((string) $response->getBody(), TRUE);
+  if (!is_array($data) || !isset($data['response']) || !is_string($data['response'])) {
+    throw new OllamaException("La resposta d'Ollama no té el format esperat.");
+  }
+  $text = preg_replace('#<think>.*?</think>#s', '', $data['response']);
+  return trim($text);
+}
+```
+
+1. Se leen la URL y el modelo de la configuración.
+2. Se construye el cuerpo JSON: `stream: false` para recibir una sola respuesta completa en lugar de trozos; `think: false` para que qwen3 no escriba su razonamiento; y la temperatura (cuanto más baja, más previsible). Si se pasa un esquema en `$format`, se añade para pedir una salida estructurada.
+3. Se envía con el cliente HTTP de Drupal (Guzzle). La opción `json` convierte el array en JSON y pone la cabecera `Content-Type`. Si Ollama no responde en 5 s (conexión) o 90 s (respuesta), Guzzle lanza una excepción, que se registra y se convierte en `OllamaException`.
+4. Se decodifica la respuesta y se comprueba que tenga el campo `response`. Si aparece un bloque `<think>…</think>`, se elimina.
+
+**Extracción de la etiqueta** (`src/SentimentProcessor.php`):
+
+```php
+$format = [
+  'type' => 'object',
+  'properties' => ['sentiment' => ['type' => 'string', 'enum' => $sentiments]],
+  'required' => ['sentiment'],
+];
+$answer = $this->ollama->generate($prompt, $format, 0.0);
+$data = json_decode($answer, TRUE);
+if (is_array($data) && isset($data['sentiment']) && is_string($data['sentiment'])) {
+  $answer = $data['sentiment'];
+}
+return $this->matchSentiment($answer, $sentiments);
+
+public function matchSentiment(string $answer, array $sentiments): string {
+  $clean = mb_strtolower($answer);
+  $clean = preg_replace('/[\s\p{P}]+/u', '', $clean);
+  if (in_array($clean, $sentiments, TRUE)) {
+    return $clean;
+  }
+  foreach ($sentiments as $label) {
+    if (str_contains($clean, $label)) {
+      return $label;
+    }
+  }
+  return in_array('neutralitat', $sentiments, TRUE) ? 'neutralitat' : reset($sentiments);
+}
+```
+
+1. El esquema `$format` obliga al modelo a responder un JSON `{"sentiment": "..."}` cuyo valor sea una de las etiquetas configuradas (`enum`). La temperatura es 0 para que la clasificación sea estable.
+2. Se lee el campo `sentiment` del JSON. Si el modelo no hubiera respetado el formato, se trabaja con el texto tal cual.
+3. `matchSentiment()` es una segunda protección: pasa la respuesta a minúsculas y quita espacios y signos de puntuación (`\p{P}`). Si coincide con una etiqueta, se usa; si la contiene, se usa la etiqueta encontrada; y si no hay ninguna, se usa `neutralitat`. Así en la tabla nunca se guarda una etiqueta que no esté en la lista.
+
+**Extracción del texto de la respuesta y publicación**:
+
+```php
+$reply = $this->ollama->generate($prompt);
+$reply = trim(preg_replace('/\s+/u', ' ', $reply));
+$reply = trim($reply, " \"'«»“”");
+if ($reply === '') {
+  throw new OllamaException('La IA ha retornat una resposta buida.');
+}
+$reply = $this->truncateWords($reply, 200);
+
+$this->entityTypeManager->getStorage('comment')->create([
+  'entity_type' => $comment->getCommentedEntityTypeId(),
+  'entity_id' => $comment->getCommentedEntityId(),
+  'field_name' => $comment->getFieldName(),
+  'comment_type' => $comment->bundle(),
+  'pid' => $comment->id(),
+  'uid' => $bot_uid,
+  'subject' => 'Resposta automàtica',
+  'comment_body' => ['value' => $reply, 'format' => 'plain_text'],
+  'status' => $comment->isPublished() ? 1 : 0,
+])->save();
+```
+
+1. Se pide la respuesta con el prompt de respuesta, sin esquema (texto libre) y con temperatura 0,2.
+2. Se juntan los espacios y saltos de línea, y se quitan las comillas que a veces pone el modelo al principio y al final. Una respuesta vacía se trata como error.
+3. `truncateWords()` corta a 200 caracteres y retrocede hasta el último espacio, para no dejar una palabra a medias.
+4. Se crea el comentario de respuesta con la API de entidades: mismo artículo y campo, `pid` igual al comentario original (para que salga en el hilo), autor `assistent_cc` y formato `plain_text`, que muestra el texto tal cual y evita que la IA pueda insertar HTML en la página.
 
 ---
 

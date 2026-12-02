@@ -26,8 +26,8 @@ Formato de cada paso terminado: `- [x] A3 · Levantar el entorno · 2026-12-03`
 - [ ] C5 · Pruebas
 
 ## Fase D · Cierre (Ej. 1 y Ej. 4)
-- [ ] D1 · Justificación del elemento capturado
-- [ ] D2 · Documentación del plugin y anexo de código
+- [x] D1 · Justificación del elemento capturado · 2026-12-02
+- [x] D2 · Documentación del plugin y anexo de código · 2026-12-02
 - [ ] D3 · Guion del vídeo de demostración (vídeo grabado: [ ])
 - [ ] D4 · Entrega a Oriol
 - [ ] D5 · Planificación (pasada al Gantt: [ ])
@@ -38,10 +38,10 @@ Formato de cada paso terminado: `- [x] A3 · Levantar el entorno · 2026-12-03`
 
 ## Punto de reanudación (si la máquina se apaga)
 <!-- Claude actualiza esta sección en cada commit. Al volver, continuar desde aquí. -->
-- **Última actualización:** 2026-12-02 23:55
+- **Última actualización:** 2026-12-03 00:05 · D1 y D2 escritos (apartados 1.2 y 2.1–2.4 del documento).
 - **Hecho:** Fase A; B1–B4 y C1–C4 marcados. Capturas de terminal hechas: ex1-01..06, ex1-08, ex1-10 (usar `ex1-10-registro-completo-b`, la primera se partía). Documentación 1.1 y 1.3–1.8 escrita (marcadores `<!-- PENDIENTE captura web -->` donde faltan figuras 8, 9, 11 y 12). Prueba C5 en el nodo 2: cid 21 alegria, 23 enuig, 25 neutralitat (ok); cid 27 error (C4).
 - **Pruebas de prompts (para documentar en 1.5 y 1.8):** prompt original del rol → casi siempre `neutralitat` (1/5). Con `think: true` 3–4/5 pero 6–15 s. Con criterios + ejemplos + `format` (enum) + temperatura 0 → 5/7 estable, ~2–3 s. Quitar «si no és clar, respon neutralitat» fue clave. `malestar` nunca se detecta (sale `neutralitat`): limitación de qwen3:0.6b. Prompt de respuesta original copiaba palabras de las instrucciones («M'empàtic…»); con ejemplos de respuesta queda bien.
-- **Siguiente:** capturas web con `herramientas/captura_pantalla.sh` (Alex tiene que iniciar sesión en Drupal): ex1-07 panel → Figura 8 en 1.4; ex1-09 `/node/2` con las respuestas → Figura 9 en 1.7; ex1-11 cambio en el panel (p. ej. añadir la etiqueta `agraiment` o similar) → Figura 11; ex1-12 comentario nuevo que demuestra el cambio (captura de terminal) → Figura 12. Luego marcar B5 y C5, commit. Después Fase D (D1, D2, D3, D4…).
+- **Siguiente:** capturas web (ex1-07 → Fig. 8 en 1.4; ex1-09 → Fig. 9 en 1.7; ex1-11 → Fig. 11; ex1-12 → Fig. 12), luego marcar B5 y C5. Sin sesión de Drupal, seguir con D3 (guion del vídeo, apartado 4), D4 (notas de integración: Ollama con `format`, recipe article_comment, Drush, permisos) y D7.
 - **Pendiente de la persona:** `git push origin plugin` (falta credencial de GitHub); iniciar sesión en Drupal (http://localhost:8080/user/login, usuario `admin`).
 - **Entorno:** contenedores `cc-*` con `restart: unless-stopped` (vuelven solos). Drush está instalado dentro de `cc-drupal`: se mantiene al reiniciar, se pierde solo si se recrea el contenedor.
 
