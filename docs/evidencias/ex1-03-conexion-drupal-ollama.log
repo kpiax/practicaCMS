@@ -1,0 +1,4 @@
+# Captura: ex1-03-conexion-drupal-ollama
+# Fecha:   2026-12-02 22:58:30
+isard@alexcapitan:~/practicaCMS$ docker compose exec drupal curl -s http://ollama:11434/api/generate -d '{"model":"qwen3:0.6b","prompt":"Digues hola en catala","stream":false,"think":false}' | grep -o '"response":"[^"]*"'
+"response":"Hola! 😊"

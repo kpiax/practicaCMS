@@ -1,0 +1,8 @@
+# Captura: ex1-01-contenedores-desarrollo
+# Fecha:   2026-12-02 22:57:36
+isard@alexcapitan:~/practicaCMS$ docker compose ps
+NAME             IMAGE              COMMAND                  SERVICE       CREATED          STATUS                    PORTS
+cc-db            mariadb:11         "docker-entrypoint.s…"   db            18 seconds ago   Up 12 seconds (healthy)   3306/tcp
+cc-drupal        drupal:11-apache   "docker-php-entrypoi…"   drupal        13 seconds ago   Up 1 second               0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+cc-ollama        ollama/ollama      "/bin/ollama serve"      ollama        18 seconds ago   Up 12 seconds (healthy)   11434/tcp
+cc-ollama-init   ollama/ollama      "ollama pull qwen3:0…"   ollama-init   13 seconds ago   Up 2 seconds              11434/tcp

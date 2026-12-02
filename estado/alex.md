@@ -3,13 +3,13 @@
 Formato de cada paso terminado: `- [x] A3 · Levantar el entorno · 2026-12-03`
 
 ## Fase A · Entorno de desarrollo
-- [ ] A1 · Requisitos de la máquina
-- [ ] A2 · Revisar el compose de desarrollo
-- [ ] A3 · Levantar el entorno
-- [ ] A4 · Modelo de IA
-- [ ] A5 · Conectividad entre Drupal y Ollama
-- [ ] A6 · Drupal instalado y Drush disponible
-- [ ] A7 · Datos de prueba
+- [x] A1 · Requisitos de la máquina · 2026-12-02
+- [x] A2 · Revisar el compose de desarrollo · 2026-12-02
+- [x] A3 · Levantar el entorno · 2026-12-02
+- [x] A4 · Modelo de IA · 2026-12-02
+- [x] A5 · Conectividad entre Drupal y Ollama · 2026-12-02
+- [x] A6 · Drupal instalado y Drush disponible · 2026-12-02
+- [x] A7 · Datos de prueba · 2026-12-02
 
 ## Fase B · Captura y configuración
 - [ ] B1 · info.yml y tabla propia
@@ -44,3 +44,5 @@ No
 
 ## Peticiones para Oriol
 <!-- Formato: - [ ] fecha · qué hace falta y por qué -->
+- [ ] 2026-12-02 · Drupal 11.4: el perfil `standard` ya no crea `article` ni activa `comment`. En la imagen/arranque hay que aplicar `drush recipe core/recipes/article_comment` tras `site:install` (o hacerlo en el entrypoint) y dar a *authenticated* `access comments`, `post comments` y `skip comment approval`.
+- [ ] 2026-12-02 · La imagen oficial no trae Drush: tiene que ir instalado en la imagen propia (`composer require drush/drush`).
