@@ -23,10 +23,10 @@ Formato de cada paso terminado: `- [x] A3 · Construir con el módulo provisiona
 ## Fase E · Documentación y presentación (Ej. 4)
 - [x] E1 · Buenas prácticas del Dockerfile · 2026-12-02
 - [x] E2 · Arquitectura de despliegue (test) · 2026-12-02
-- [ ] E3 · Enlace a DockerHub y despliegue desde cero
-- [ ] E4 · Planificación
-- [ ] E5 · Guion de la reunión con el cliente (vídeo grabado: [ ])
-- [ ] E6 · Preparación de la defensa
+- [ ] E3 · Enlace a DockerHub y despliegue desde cero (escrito; falta el push a DockerHub de C2)
+- [ ] E4 · Planificación (borrador; faltan las fechas de C y E)
+- [ ] E5 · Guion de la reunión con el cliente (vídeo grabado: [ ]) (guion en borrador; revisar la demo con el plugin)
+- [ ] E6 · Preparación de la defensa (13 de 15 preguntas; faltan las del plugin)
 - [ ] E7 · Revisión final
 
 ## Notas

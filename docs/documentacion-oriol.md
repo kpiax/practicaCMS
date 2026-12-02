@@ -175,7 +175,38 @@ Antes de seguir, hemos probado la imagen con una MariaDB temporal. Ha instalado 
 | Etiquetado de versiones | `0.1.0` (módulo provisional), `1.0.0` (versión final) y `latest`. En el compose se elige la versión con `VERSION`. | Sabemos exactamente qué versión hay desplegada y podemos volver a la anterior cambiando solo la etiqueta. |
 
 ### 1.3 Construcción y publicación en DockerHub
-<!-- PENDIENTE: C2, E3 (enlace y comandos para reproducir el despliegue) -->
+
+<!-- PENDIENTE: C2 (build 1.0.0, push y capturas ex2-11 a ex2-13) -->
+
+**Repositorio en DockerHub:** https://hub.docker.com/r/oriolcoll7/cc-sentiment (etiquetas `1.0.0` y `latest`).
+
+**Código fuente:** https://github.com/kpiax/practicaCMS (rama `docker`).
+
+#### Reproducir el entorno de test desde cero
+
+En cualquier máquina con Docker y Docker Compose:
+
+1. Descargar el repositorio y entrar en la carpeta del entorno de test:
+   ```bash
+   git clone https://github.com/kpiax/practicaCMS.git
+   cd practicaCMS/despliegue/test
+   ```
+2. Crear el `.env` a partir de la plantilla:
+   ```bash
+   cp .env.example .env
+   ```
+3. Editar `.env`:
+   - Cambiar cada `cambiar` por un valor aleatorio. Lo generamos con `openssl rand -hex 16` (para `DRUPAL_HASH_SALT`, `openssl rand -hex 32`).
+   - Poner `VERSION=1.0.0`.
+   - Añadir la IP o el dominio de la máquina en `DRUPAL_TRUSTED_HOSTS`.
+4. Arrancar el entorno:
+   ```bash
+   docker compose up -d
+   ```
+   Compose descarga de DockerHub la imagen `oriolcoll7/cc-sentiment:1.0.0`. La primera vez, Drupal se instala solo y `ollama-init` descarga el modelo (unos 500 MB).
+5. Abrir `http://<ip-de-la-máquina>/` y entrar como `admin` con la contraseña de `DRUPAL_ADMIN_PASSWORD`.
+
+No hace falta construir la imagen ni tener el código del módulo: todo va dentro de la imagen publicada.
 
 ### 1.4 Entorno de test en ISARD
 
@@ -328,7 +359,17 @@ En la web de administración (Ampliar, `/admin/modules`) el módulo también apa
 <!-- PENDIENTE: C4 (tabla: n.º · prueba · pasos · resultado esperado · resultado obtenido · captura) -->
 
 ### 1.6 Problemas encontrados y soluciones
-<!-- PENDIENTE: resumen de los problemas reales de todo el ejercicio -->
+
+<!-- Se completará con los problemas de la Fase C (integración del plugin y pruebas) -->
+
+| Problema | Causa | Solución |
+|---|---|---|
+| La construcción falla con «the --chmod option requires BuildKit». | El Docker de ISARD usa el constructor clásico, que no acepta `COPY --chmod`. | Quitamos `--chmod` y guardamos los permisos en el repositorio (`entrypoint.sh` con 755), porque `COPY` los conserva. |
+| Las capturas cortan las líneas largas del Dockerfile. | La pantalla de la máquina mide solo 960 px de ancho. | Añadimos la opción `CAPTURA_FUENTE` a `herramientas/captura.sh` y repetimos las capturas con letra 9 (sufijo `-b`). |
+| Aviso AH00558 de Apache en los logs. | Apache no tenía `ServerName`. | Lo fijamos en el `RUN` del Dockerfile. |
+| Compose podía interpretar los `$` de `DRUPAL_TRUSTED_HOSTS` como variables. | En `.env`, Compose sustituye las variables de los valores que no van entre comillas. | Ponemos el valor entre comillas simples, que Compose lee de forma literal. |
+| No podíamos entrar como `admin` en el Drupal de test. | La contraseña es aleatoria y está solo en `.env`, así que la escribimos mal. | Entramos con un enlace de un solo uso (`drush user:login`) y cambiamos la contraseña desde la web. |
+| En la página de módulos no se veía `cc_sentiment`. | La página es muy larga y empieza por el bloque «Core». | Repetimos la captura con un ancla (`#edit-modules-coll-capitn`) que abre la página en el paquete del módulo. |
 
 ---
 
@@ -368,10 +409,80 @@ Las seis buenas prácticas están en la tabla del apartado 1.2. En resumen: imag
 ---
 
 ## 3. Planificación · Tareas de la parte 2
-<!-- PENDIENTE: E4 -->
+
+<!-- Las tareas pendientes se completarán con sus fechas reales al terminarlas -->
+
+Tareas de la Parte 2 hechas por Oriol (SysAdmin & DevOps), para pasarlas al Gantt y a la herramienta de seguimiento:
+
+| N.º | Tarea | Inicio | Fin | Horas estimadas | Responsable | Estado |
+|---|---|---|---|---|---|---|
+| 1 | Requisitos de la máquina de ISARD | 2026-12-02 | 2026-12-02 | 0,5 | Oriol | Hecha |
+| 2 | Dockerfile, `settings.php`, `entrypoint.sh` y `.dockerignore` | 2026-12-02 | 2026-12-02 | 4 | Oriol | Hecha |
+| 3 | Construcción y pruebas de la imagen 0.1.0 | 2026-12-02 | 2026-12-02 | 1,5 | Oriol | Hecha |
+| 4 | Documentación del Dockerfile | 2026-12-02 | 2026-12-02 | 2 | Oriol | Hecha |
+| 5 | Compose de test, proxy Nginx y `.env.example` | 2026-12-02 | 2026-12-02 | 3 | Oriol | Hecha |
+| 6 | Despliegue del entorno de test en ISARD | 2026-12-02 | 2026-12-02 | 1 | Oriol | Hecha |
+| 7 | Documentación del compose de test | 2026-12-02 | 2026-12-02 | 1,5 | Oriol | Hecha |
+| 8 | Buenas prácticas y arquitectura de despliegue | 2026-12-02 | 2026-12-02 | 1,5 | Oriol | Hecha |
+| 9 | Integración del plugin de Alex en la imagen | — | — | 1 | Oriol | Pendiente (espera al plugin) |
+| 10 | Imagen 1.0.0 y publicación en DockerHub | — | — | 1 | Oriol | Pendiente |
+| 11 | Redespliegue del entorno de test con la 1.0.0 | — | — | 0,5 | Oriol | Pendiente |
+| 12 | Pruebas funcionales P1–P4 | — | — | 2 | Oriol | Pendiente |
+| 13 | Guion y grabación de la reunión con el cliente | 2026-12-02 | — | 2 | Oriol y Alex | Guion en borrador |
+| 14 | Preparación de la defensa | 2026-12-02 | — | 1,5 | Oriol | En curso |
+| 15 | Revisión final y merge a `main` | — | — | 1 | Oriol | Pendiente |
+| | **Total** | | | **24** | | |
+
+Dependencia principal: las tareas 9 a 12 no pueden empezar hasta que Alex marque el plugin como «listo para integrar».
 
 ## 4. Guion de la reunión con el cliente (mi parte)
-<!-- PENDIENTE: E5 -->
+
+<!-- Borrador: revisar los pasos de la demostración cuando el plugin esté integrado -->
+
+Reunión en Google Meet con el cliente (Coll & Capitán Advocats). Mi parte dura **5 minutos como máximo**, compartiendo mi pantalla. Antes de empezar, conviene tener abiertas estas pestañas y terminales:
+- terminal en `despliegue/test/`, con el entorno en marcha;
+- navegador con el Drupal de test (`http://192.168.120.98/`), con la sesión de admin iniciada;
+- navegador con el repositorio de DockerHub;
+- un artículo del blog con algún comentario ya respondido, por si Ollama tarda.
+
+| Tiempo | Qué digo | Qué enseño en pantalla |
+|---|---|---|
+| 0:00–0:30 | «Ahora os explico cómo hemos empaquetado el producto y cómo está desplegado. Alex os ha enseñado qué hace el módulo; yo os enseño dónde vive.» | — |
+| 0:30–1:30 | «Todo el producto (Drupal, el módulo y sus dependencias) está en una imagen Docker propia, publicada en DockerHub. Cualquier servidor con Docker puede descargarla, y el módulo ya viene instalado y activado. No hay contraseñas dentro: se configuran en cada servidor.» | Página de DockerHub con las etiquetas `1.0.0` y `latest`. |
+| 1:30–2:45 | «El entorno de test tiene cuatro piezas: un proxy, que es la única puerta de entrada; Drupal con el módulo; la base de datos; y Ollama, la IA, que funciona dentro de vuestro servidor. Los comentarios de vuestros clientes no salen nunca a un servicio externo.» | Diagrama del apartado 2.1 y `docker compose ps`. |
+| 2:45–4:15 | «Os lo enseño funcionando: un cliente comenta un artículo… y en unos segundos aparece la respuesta automática, firmada por el asistente del despacho. En la base de datos queda registrado el comentario, el sentimiento detectado y la respuesta.» | Prueba P1 + P3 en directo y consulta de `cc_sentiment_log` (P2). |
+| 4:15–4:45 | «Si queréis cambiar el tono de las respuestas o el modelo de IA, se hace desde este panel, sin tocar código.» | Panel de configuración del módulo (P4). |
+| 4:45–5:00 | «Con esto, el producto está listo para pasar a producción. ¿Tenéis alguna pregunta?» | — |
+
+Preguntas que puede hacer el cliente y respuestas cortas:
+- **¿Qué pasa si se cae la IA?** El comentario se publica igualmente; solo falta la respuesta automática. <!-- confirmar con el comportamiento real del plugin -->
+- **¿Dónde están nuestros datos?** En la base de datos del servidor, dentro de un volumen de Docker. No salen a ningún servicio externo.
+- **¿Cómo se actualiza?** Publicamos una nueva versión de la imagen y en el servidor solo hay que cambiar `VERSION` en `.env` y ejecutar `docker compose up -d`. Los datos se conservan.
 
 ## 5. Preparación de la defensa
-<!-- PENDIENTE: E6 -->
+
+<!-- Borrador: añadir y revisar las preguntas del plugin cuando Alex lo tenga listo -->
+
+**Imagen Docker**
+
+1. **¿Por qué `drupal:11-apache` y no `latest` o `fpm`?** Con `11-apache` recibimos los parches de Drupal 11 sin arriesgarnos a pasar a Drupal 12 de golpe. Con `latest` no sabríamos qué versión tenemos. `fpm` necesitaría otro contenedor con un servidor web; Apache trae servidor y PHP juntos.
+2. **¿Por qué el puerto 8080?** El contenedor se ejecuta con `www-data`, que no es root, y un usuario sin privilegios no puede abrir puertos por debajo del 1024.
+3. **¿Por qué un solo `RUN` y limpiar las cachés en él?** Cada instrucción crea una capa. Si borramos las cachés en otra capa, siguen ocupando espacio en la anterior. Con una sola capa la imagen solo crece 13 MB respecto a la base.
+4. **¿Por qué el módulo se copia al final?** Es lo que más cambia. Docker reutiliza la caché de las capas anteriores, así que una nueva versión del módulo se construye en segundos.
+5. **¿Dónde están las contraseñas?** En el `.env` de cada servidor, que no se sube a git. `settings.php` las lee con `getenv()`. La imagen de DockerHub no contiene ninguna.
+6. **¿Qué pasa si reinicio el contenedor? ¿Se reinstala Drupal?** No. El `entrypoint` cuenta las tablas de la base de datos y solo instala si está vacía. Si ya hay tablas, solo activa el módulo y arranca Apache.
+7. **¿Para qué sirve el `.dockerignore`?** Para no enviar a Docker lo que no hace falta (git, documentación, compose) y, sobre todo, para que un `.env` con contraseñas nunca entre en la imagen.
+8. **¿Para qué se usa `exec` al final del `entrypoint`?** Para que Apache sustituya al script y sea el proceso principal del contenedor. Así recibe la señal de parada de `docker stop` y se cierra bien.
+
+**Entorno de test**
+
+9. **¿Para qué sirve el proxy Nginx si Drupal ya tiene Apache?** Es la única puerta de entrada: Drupal, MariaDB y Ollama no publican puertos. Además, permitiría añadir HTTPS o balancear varias instancias sin tocar Drupal.
+10. **¿Cómo se comunican los contenedores?** Por la red interna que crea Compose. Cada servicio se llama por su nombre (`db`, `ollama`, `drupal`), que Docker resuelve como un DNS.
+11. **¿Cómo os aseguráis del orden de arranque?** Con `depends_on` y `condition: service_healthy`. Drupal espera a que `db` y `ollama` pasen su *healthcheck*, y el proxy espera a Drupal.
+12. **¿Qué datos se pierden si borro los contenedores?** Ninguno. La base de datos, los ficheros subidos y el modelo de IA están en volúmenes con nombre. Solo se perderían con `docker compose down -v`.
+13. **¿Por qué `qwen3:0.6b`?** Es un modelo muy pequeño (522 MB) que funciona sin tarjeta gráfica en las máquinas de ISARD y responde en pocos segundos. Para clasificar el sentimiento y escribir una respuesta corta es suficiente.
+
+**Plugin** (repasar con Alex cuando esté terminado)
+
+14. **¿Cómo se evita que el módulo responda a sus propias respuestas (bucle)?** <!-- PENDIENTE: según la implementación de Alex -->
+15. **¿Qué pasa si Ollama no responde?** <!-- PENDIENTE: según la implementación de Alex -->
