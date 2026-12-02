@@ -1,4 +1,4 @@
-# Documentación técnica · Producto final, entorno de test y alta disponibilidad
+# Documentación técnica · Producto final y entorno de test
 
 **Práctica:** AP04 · Evolutivo y despliegue del CMS (parte 2)
 **Proyecto:** Coll & Capitán Advocats · Drupal
@@ -29,40 +29,21 @@
 
 ---
 
-## 2. Ejercicio 3 · Despliegue en alta disponibilidad
+## 2. Ejercicio 4 · Arquitectura de despliegue para la memoria
 
-### 2.1 Arquitectura distribuida y diagrama final
-<!-- PENDIENTE: D1–D4, D6 (servidores, servicios, NFS, replicación, diagrama Mermaid) -->
-
-### 2.2 Procedimiento de despliegue y ficheros de configuración
-<!-- PENDIENTE: D6 (paso a paso y lista de ficheros de configuración) -->
-
-### 2.3 Pruebas de tolerancia a fallos
-<!-- PENDIENTE: D5 (tabla: n.º · prueba · pasos · resultado esperado · resultado obtenido · captura) -->
-
-### 2.4 Problemas encontrados y soluciones
-<!-- PENDIENTE: resumen de los problemas reales del ejercicio -->
-
----
-
-## 3. Ejercicio 4 · Arquitectura de despliegue para la memoria
-
-### 3.1 Entorno de test (Docker Compose en ISARD)
+### 2.1 Entorno de test (Docker Compose en ISARD)
 <!-- PENDIENTE: E2 (diagrama y descripción del flujo) -->
 
-### 3.2 Entorno de producción (alta disponibilidad multi-servidor)
-<!-- PENDIENTE: E2 (resumen del apartado 2) -->
-
-### 3.3 Buenas prácticas aplicadas al Dockerfile
+### 2.2 Buenas prácticas aplicadas al Dockerfile
 <!-- PENDIENTE: remitir al apartado 1.2 o resumirlo -->
 
 ---
 
-## 4. Planificación · Tareas de la parte 2
+## 3. Planificación · Tareas de la parte 2
 <!-- PENDIENTE: E4 -->
 
-## 5. Guion de la reunión con el cliente (mi parte)
+## 4. Guion de la reunión con el cliente (mi parte)
 <!-- PENDIENTE: E5 -->
 
-## 6. Preparación de la defensa
+## 5. Preparación de la defensa
 <!-- PENDIENTE: E6 -->
