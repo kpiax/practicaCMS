@@ -50,7 +50,24 @@ if [[ -n "$URL" ]]; then
   sleep "$ESPERA"
 fi
 
+# Autoría: abre una ventana real con usuario@hostname y la fecha en la esquina
+# inferior derecha, para que se vea en la captura. Se cierra justo después.
+ETIQ_PID=""
+if command -v xterm >/dev/null 2>&1; then
+  ETIQUETA="$(whoami)@$(hostname) · $(date '+%Y-%m-%d %H:%M:%S')"
+  TITULO_ETIQ="autoria-$NOMBRE-$$"
+  xterm -T "$TITULO_ETIQ" -geometry 52x1-0-0 -fa 'DejaVu Sans Mono' -fs 12 \
+        -bg black -fg yellow -e bash -c "printf '%s' $(printf %q "$ETIQUETA"); sleep 120" &
+  ETIQ_PID=$!
+  sleep 1.5
+  WID_ETIQ="$(xdotool search --name "^${TITULO_ETIQ}\$" 2>/dev/null | head -n1)"
+  [[ -n "$WID_ETIQ" ]] && xdotool windowraise "$WID_ETIQ" >/dev/null 2>&1
+  sleep 0.5
+fi
+
 import -window root "$PNG" 2>/dev/null
+
+[[ -n "$ETIQ_PID" ]] && kill "$ETIQ_PID" 2>/dev/null
 
 if [[ ! -s "$PNG" ]]; then
   rm -f "$PNG"

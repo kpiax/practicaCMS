@@ -1,4 +1,4 @@
-# Rol: Alex · Ejercicio 1 (módulo de análisis de sentimiento) + documentación del plugin
+# Rol: Alex · CMS Developer & QA + Project Manager · Ejercicio 1 (módulo de análisis de sentimiento) + su parte del Ejercicio 4 (documentación del plugin, memoria, planificación y documento de entrega)
 
 Rama de trabajo: `plugin`. Los pasos de este fichero están repetidos como lista en `estado/alex.md`. Márcalos allí con la fecha a medida que los termines.
 
@@ -17,7 +17,7 @@ En este fichero, `dc` significa `docker compose`, ejecutado desde la raíz del r
 - servicios `drupal`, `db`, `ollama` y `ollama-init`;
 - un *bind mount* de `./modules/custom` a `/opt/drupal/web/modules/custom`.
 
-Si algo no coincide, explica la diferencia. Si te impide avanzar, corrígelo en tu rama; en cualquier caso, apúntalo como petición para Oriol.
+Explica en el apartado 1.1 de tu documento, en texto y con frases cortas, para qué sirve cada servicio del compose (el fichero no lleva comentarios). Si algo no coincide, explica la diferencia. Si te impide avanzar, corrígelo en tu rama; en cualquier caso, apúntalo como petición para Oriol.
 
 **A3. Levantar el entorno.**
 - Libera el puerto 8080 antes de arrancar. Mira qué lo usa con `docker ps --filter publish=8080` y `ss -ltnp | grep :8080`.
@@ -130,7 +130,6 @@ La tabla `cc_sentiment_log` tiene estos campos:
   - el modelo no puede estar vacío;
   - el prompt de análisis tiene que contener `{llista_sentiments}` y `{text_usuari}`;
   - el de respuesta tiene que contener `{sentiment}` y `{text_usuari}`.
-- Un botón o enlace para restaurar los valores por defecto es opcional.
 
 **B4. Captura del comentario** (`hook_comment_insert` → `SentimentProcessor`). En esta fase todavía no se llama a la IA.
 - Ignora el comentario si su autor es `assistent_cc`. Así se evita el bucle.
@@ -175,16 +174,13 @@ La tabla `cc_sentiment_log` tiene estos campos:
 **C4. Errores.** Todo el proceso va dentro de un `try/catch`.
 - Si falla la IA, el comentario del usuario se guarda igual, la fila queda en `status = error` y se registra el error.
 - Nunca se rompe el guardado del comentario.
-- Documenta como limitación que el proceso es síncrono: el usuario espera la respuesta de Ollama. Como mejora futura, propón pasarlo a una cola (Queue API).
+- Documenta como limitación que el proceso es síncrono: el usuario espera la respuesta de Ollama.
 
 **C5. Pruebas** con tres comentarios de tono distinto (contento, molesto y neutro) del usuario `client_prova`. Capturas:
 - `ex1-09-comentarios-prueba` (web: artículo con los comentarios y las respuestas automáticas)
 - `ex1-10-registro-completo` (`SELECT id, cid, LEFT(text,40), sentiment, LEFT(response,60), status` de la tabla)
 - `ex1-11-cambio-configuracion` (web: el panel con un cambio, por ejemplo una etiqueta nueva o el modelo, guardado)
 - `ex1-12-efecto-cambio` (un comentario nuevo que demuestra que el cambio se aplica)
-- `ex1-13-log-errores` (`drush watchdog:show --type=cc_sentiment`, o una prueba con Ollama parado que deje `status = error`)
-
-Al terminar la prueba con Ollama parado, vuelve a levantarlo.
 
 Commit y `git push origin plugin`.
 
@@ -217,14 +213,27 @@ Commit y `git push origin plugin`.
 **D4. Entrega a Oriol.**
 - En `estado/alex.md`, marca «Plugin listo para integrar».
 - Escribe en «Notas para la integración» lo que Oriol tiene que comprobar: la `api_url` según el nombre del servicio, el modelo, que Drush esté en la imagen, que `drush en cc_sentiment` se ejecute al arrancar y los permisos de comentarios.
-- `git push origin plugin` y avisa a Alex de que se puede hacer el merge a `main`.
+- `git push origin plugin`.
 
-**D5. Planificación** (apartado 3): una tabla con las tareas de la Parte 2 hechas por Alex (tarea, fechas de inicio y fin, horas estimadas y responsable), sacada de las fechas de `estado/alex.md`. Es para pasarla al Gantt.
+**D5. Planificación** (Ejercicio 4A, apartado 3): una tabla con las tareas de la Parte 2 de los dos (tarea, fechas de inicio y fin, horas estimadas y responsable), sacada de las fechas de `estado/alex.md` y de `git show origin/docker:estado/oriol.md`. Incluye la asignación de tareas y la valoración del esfuerzo.
+→ ACCIÓN TUYA: pasar la tabla al Gantt y a la herramienta de seguimiento de la Parte 1.
 
-**D6. Preparación de la defensa** (apartado 5): de 10 a 15 preguntas probables con respuestas cortas, sobre el plugin y también sobre la parte de Oriol (léela en `origin/docker`).
-- Ejemplos: por qué comentarios, por qué `qwen3:0.6b`, qué pasa si Ollama no responde, cómo se evita el bucle, qué hace cada buena práctica del Dockerfile.
+**D6. Guion de tu parte del vídeo de la reunión con el cliente** (Ejercicio 4B, apartado 6): máximo 5 minutos, compartiendo tu pantalla. Demostración en directo del plugin: crear un comentario → análisis de sentimiento → respuesta automática publicada.
+→ ACCIÓN TUYA: grabar la reunión en Google Meet con Oriol (cada uno comparte pantalla y presenta su parte).
 
-**D7. Revisión final.**
+**D7. Preparación de la defensa** (Ejercicio 4C, apartado 5): de 10 a 15 preguntas probables con respuestas cortas, sobre todas las partes del proyecto (también la de Oriol: léela en `origin/docker`).
+- Ejemplos: por qué comentarios, por qué `qwen3:0.6b`, qué pasa si Ollama no responde, cómo se evita el bucle, qué hace cada buena práctica del Dockerfile, cómo funciona el balanceador.
+
+**D8. Ampliación de la memoria y documento de entrega** (Ejercicio 4A y apartado «Lliurament» del enunciado). Cuando Oriol tenga su documentación hecha (`git fetch` y lee `origin/docker:docs/documentacion-oriol.md`):
+- `docs/memoria-ampliacion.md`: los apartados nuevos que pide el enunciado para la memoria de la Parte 1, juntando el contenido de los dos documentos:
+  1. Documentación del plugin (descripción funcional, documentación técnica, guía de instalación y uso).
+  2. Anexo de código fuente comentado (las tres funciones clave).
+  3. Arquitectura de despliegue: entorno de test, entorno de producción (alta disponibilidad) y buenas prácticas del Dockerfile.
+  4. Actualización de la planificación (la tabla de D5).
+- `docs/entrega.md`: la respuesta al enunciado, siguiendo su mismo orden (cabecera con nombre y apellidos, grupo y fecha; después Ejercicios 1 a 4). En cada tarea, qué se ha hecho, las capturas y los problemas encontrados, sacado de los dos documentos. Incluye los enlaces al repositorio, a DockerHub y a los vídeos.
+- → ACCIÓN TUYA: añadir `docs/memoria-ampliacion.md` a la memoria de la Parte 1, copiar `docs/entrega.md` en la copia del documento del enunciado y entregarla en Google Classroom.
+
+**D9. Revisión final.**
 - Comprueba que cada captura citada en el documento existe y viceversa.
 - Revisa que `docs/capturas/PENDIENTES.md` esté vacío o avisa de lo que queda.
 - Comprueba que no hay ninguna contraseña en el repositorio (`git grep -i -E "pass|token"`).

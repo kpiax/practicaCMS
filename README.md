@@ -2,7 +2,7 @@
 
 Práctica AP04 (parte 2) · Coll & Capitán Advocats · Drupal + Ollama
 
-Módulo de Drupal (`cc_sentiment`) que analiza el sentimiento de los comentarios de los clientes con IA local (Ollama) y publica una respuesta automática. Se entrega como imagen Docker propia y se despliega en un entorno de test en ISARD.
+Módulo de Drupal (`cc_sentiment`) que analiza el sentimiento de los comentarios de los clientes con IA local (Ollama) y publica una respuesta automática. Se entrega como imagen Docker propia y se despliega en un entorno de test en ISARD y en un entorno de producción en alta disponibilidad (varios servidores).
 
 ## Estructura
 
@@ -13,8 +13,11 @@ Módulo de Drupal (`cc_sentiment`) que analiza el sentimiento de los comentarios
 | `estado/` | Avance y peticiones de cada persona | Cada uno el suyo |
 | `herramientas/` | Scripts de captura y preparación de la máquina | Los dos |
 | `modules/custom/cc_sentiment/` | Módulo de Drupal | Alex |
-| `Dockerfile`, `.dockerignore`, `docker/`, `docker-compose*.yml` | Imagen y despliegue | Oriol |
-| `docs/` | Documentación, capturas y evidencias | Cada uno su documento |
+| `docker-compose.yml` | Entorno para levantar Drupal, MariaDB y Ollama | Los dos |
+| `Dockerfile`, `.dockerignore`, `docker/` | Imagen propia (Ej. 2) | Oriol |
+| `despliegue/test/` | Entorno de test en ISARD (Ej. 2) | Oriol |
+| `despliegue/produccion/` | Alta disponibilidad multi-servidor (Ej. 3) | Oriol |
+| `docs/` | Documentación, capturas y evidencias; al final, `memoria-ampliacion.md` y `entrega.md` | Cada uno su documento; Alex junta la entrega |
 
 ## Puesta en marcha (una vez por máquina)
 
@@ -28,7 +31,11 @@ Módulo de Drupal (`cc_sentiment`) que analiza el sentimiento de los comentarios
 
 - `docker-compose.yml` es el único compose para levantar Drupal, MariaDB y Ollama (sustituye a `docker-compose.dev.yml` y `docker-compose.yml.env.md`). Las contraseñas van en `.env`, que Claude crea a partir de `.env.example` con contraseñas aleatorias.
 - Antes de levantarlo, el puerto 8080 tiene que estar libre: se para (sin borrarlo) lo que lo esté usando.
-- Claude escribe los comentarios del `Dockerfile` y de los compose.
+- El `Dockerfile` y los compose van sin comentarios: se explican en texto en la documentación.
+- Se hace el enunciado completo, también el Ejercicio 3 (alta disponibilidad, Oriol) y el vídeo de la reunión con el cliente (los dos). Alex asume el rol de Project Manager (memoria, planificación y entrega).
+- Ficheros de despliegue en `despliegue/test/` y `despliegue/produccion/`.
+- Las capturas web muestran `usuario@hostname` y la fecha.
+- Los dos Claude escriben y documentan igual (apartado 8 de `CLAUDE.md`); cada uno hace sus ejercicios y al final Alex junta todo en el documento de entrega.
 - Oriol recibe el plugin con `git merge origin/plugin`, sin esperar al merge a `main`.
 - El detalle está en el apartado 0 de `CLAUDE.md`.
 

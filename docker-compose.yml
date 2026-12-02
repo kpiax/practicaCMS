@@ -1,128 +1,60 @@
-# =====================================================================
-# cc-sentiment · Entorno de desarrollo (AP04 parte 2)
-# Coll & Capitán Advocats · Drupal + MariaDB + Ollama
-#
-# Levanta todo lo que necesita el módulo cc_sentiment para funcionar:
-#   - drupal       el CMS, accesible en http://<ip-de-la-maquina>:8080
-#   - db           base de datos MariaDB donde Drupal guarda su contenido
-#   - ollama       servidor de IA local al que el módulo envía los textos
-#   - ollama-init  tarea de un solo uso que descarga el modelo de IA
-#
-# Uso (desde la raíz del repositorio):
-#   cp .env.example .env      # una sola vez; cambia las contraseñas
-#   docker compose up -d      # arranca todo en segundo plano
-#   docker compose ps         # estado de los servicios
-#   docker compose logs -f ollama-init   # progreso de la descarga del modelo
-#   docker compose down       # para y elimina los contenedores (los datos se conservan)
-#
-# El puerto 8080 del host tiene que estar libre antes de arrancar.
-# =====================================================================
-
 services:
-
-  # -------------------------------------------------------------------
-  # Drupal: el CMS donde se instala y se prueba el módulo.
-  # -------------------------------------------------------------------
   drupal:
-    # Imagen oficial de Drupal 11 con Apache y PHP ya configurados.
     image: drupal:11-apache
     container_name: cc-drupal
-    # Vuelve a arrancar solo si se cae o si se reinicia la máquina,
-    # salvo que lo hayamos parado a mano con "docker compose stop".
     restart: unless-stopped
     ports:
-      # Puerto 8080 de la máquina → puerto 80 de Apache dentro del contenedor.
       - "8080:80"
     volumes:
-      # Bind mount: la carpeta del repositorio se ve dentro del contenedor.
-      # Cualquier cambio en el código del módulo se aplica al momento,
-      # sin reconstruir nada (edición en caliente).
       - ./modules/custom:/opt/drupal/web/modules/custom
       - ./themes/custom:/opt/drupal/web/themes/custom
-      # Volumen con nombre para "sites": guarda settings.php y los ficheros
-      # subidos, así no se pierden al recrear el contenedor.
       - drupal_sites:/opt/drupal/web/sites
     depends_on:
-      # Drupal no arranca hasta que la base de datos acepta conexiones
-      # y Ollama responde (ver sus healthcheck más abajo).
       db:
         condition: service_healthy
       ollama:
         condition: service_healthy
 
-  # -------------------------------------------------------------------
-  # MariaDB: base de datos de Drupal. También guarda la tabla propia
-  # del módulo (cc_sentiment_log).
-  # -------------------------------------------------------------------
   db:
     image: mariadb:11
     container_name: cc-db
     restart: unless-stopped
     environment:
-      # Los valores salen del fichero .env (no se sube al repositorio).
-      # La sintaxis ${VAR:?mensaje} hace que compose se pare con un error
-      # claro si falta la variable, en lugar de arrancar sin contraseña.
       MARIADB_DATABASE: ${MARIADB_DATABASE:?Falta el fichero .env}
       MARIADB_USER: ${MARIADB_USER:?Falta el fichero .env}
       MARIADB_PASSWORD: ${MARIADB_PASSWORD:?Falta el fichero .env}
       MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?Falta el fichero .env}
     volumes:
-      # Los datos de la base de datos viven en un volumen con nombre:
-      # sobreviven a "docker compose down" (solo se borran con "down -v").
       - db_data:/var/lib/mysql
     healthcheck:
-      # Script que trae la imagen oficial: comprueba que el servidor acepta
-      # conexiones y que el motor InnoDB ya ha terminado de arrancar.
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 10s
       timeout: 5s
       retries: 10
 
-  # -------------------------------------------------------------------
-  # Ollama: servidor de IA local. El módulo le hace peticiones HTTP a
-  # http://ollama:11434/api/generate (el nombre del servicio funciona
-  # como nombre de host dentro de la red de compose).
-  # No publica puertos: solo lo necesita Drupal, desde dentro de la red.
-  # -------------------------------------------------------------------
   ollama:
     image: ollama/ollama
     container_name: cc-ollama
     restart: unless-stopped
     volumes:
-      # Los modelos descargados se guardan aquí, para no volver a bajarlos
-      # cada vez que se recrea el contenedor.
       - ollama_data:/root/.ollama
     healthcheck:
-      # "ollama list" solo funciona si el servidor ya está escuchando.
       test: ["CMD", "ollama", "list"]
       interval: 10s
       timeout: 5s
       retries: 10
 
-  # -------------------------------------------------------------------
-  # ollama-init: descarga el modelo de IA y termina.
-  # Usa la misma imagen que Ollama, pero solo como cliente: se conecta
-  # al servicio "ollama" y le pide que haga el pull del modelo.
-  # -------------------------------------------------------------------
   ollama-init:
     image: ollama/ollama
     container_name: cc-ollama-init
     environment:
-      # Indica al cliente a qué servidor Ollama tiene que hablar.
       OLLAMA_HOST: ollama:11434
-    # Modelo configurable en .env (OLLAMA_MODEL). Si no está definido,
-    # usa qwen3:0.6b, un modelo pequeño que funciona bien sin GPU.
     entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-qwen3:0.6b}"]
     depends_on:
       ollama:
         condition: service_healthy
-    # Es una tarea de un solo uso: cuando acaba, no se vuelve a arrancar.
     restart: "no"
 
-# ---------------------------------------------------------------------
-# Volúmenes con nombre: los gestiona Docker y conservan los datos
-# aunque se borren los contenedores.
-# ---------------------------------------------------------------------
 volumes:
   drupal_sites:
   db_data:

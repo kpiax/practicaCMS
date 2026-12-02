@@ -4,12 +4,15 @@ Este repositorio lo usan dos personas, Alex y Oriol, cada una con su propio Clau
 
 ## 0. Cambios del 2026-12-02 (léelos antes de empezar)
 
-1. **Un solo compose para levantar los programas: `docker-compose.yml`** (en la raíz). Arranca `drupal`, `db` (MariaDB), `ollama` y `ollama-init` (descarga el modelo al arrancar). Sustituye a `docker-compose.dev.yml` y a `docker-compose.yml.env.md`, que ya no existen. Ya está comentado.
+1. **Un solo compose para levantar los programas: `docker-compose.yml`** (en la raíz). Arranca `drupal`, `db` (MariaDB), `ollama` y `ollama-init` (descarga el modelo al arrancar). Sustituye a `docker-compose.dev.yml` y a `docker-compose.yml.env.md`, que ya no existen.
 2. **Las contraseñas van en `.env`.** El compose las lee de ahí. Si no existe, créalo a partir de `.env.example` con contraseñas aleatorias (`openssl rand -hex 16`). `.env` no se sube.
 3. **Puertos ocupados.** Si un puerto que necesitas (por ejemplo el 8080) está ocupado por otro contenedor, páralo con `docker stop <nombre>` y `docker update --restart=no <nombre>`. Nunca lo borres (`rm`, `down -v`). Apunta en la documentación qué lo ocupaba.
-4. **Claude escribe los comentarios** del `Dockerfile` y de todos los `docker-compose*.yml`, además de explicarlos en la documentación. Ya no es una tarea reservada a la persona.
+4. **El `Dockerfile` y los compose van sin comentarios.** Claude los explica en texto en la documentación (fragmento o captura del fichero y, debajo, una explicación corta), como en las prácticas de Apache.
 5. **Oriol no tiene que esperar al merge a `main`** para recibir el plugin: cuando Alex lo marque como listo, trae `origin/plugin` a la rama `docker` (ver `roles/ORIOL.md`, C1).
 6. **Imagen base del contrato: `drupal:11-apache`.**
+7. **Se hace el enunciado completo**, incluidos el Ejercicio 3 (alta disponibilidad) y el vídeo de la reunión con el cliente (Ejercicio 4B). Oriol se encarga del Ejercicio 3 (Fase D de `roles/ORIOL.md`) y Alex de las tareas del rol de Project Manager: memoria, planificación y documento de entrega (D5–D8 de `roles/ALEX.md`). Se quitan los pasos opcionales que el enunciado no pide.
+8. **Ficheros de despliegue en `despliegue/`**: `despliegue/test/docker-compose.yml` (entorno de test del Ejercicio 2) y `despliegue/produccion/` (Ejercicio 3, una carpeta por servidor).
+9. **Capturas web con autoría:** `captura_pantalla.sh` muestra en pantalla una ventana con `usuario@hostname` y la fecha mientras captura.
 
 ## 1. Al empezar cada sesión (en este orden)
 
@@ -32,11 +35,13 @@ Práctica de 2º ASIX (RA3, AP04 parte 2). El cliente ficticio es el despacho de
 2. se genere una respuesta breve y adaptada a ese sentimiento, que se publique automáticamente como respuesta al comentario;
 3. el producto se entregue como imagen Docker propia y se despliegue en un entorno de test en ISARD.
 
-Reparto:
-- **Alex**: Ejercicio 1 (el módulo) y su parte del Ejercicio 4 (documentación del plugin y anexo de código).
-- **Oriol**: Ejercicio 2 (imagen Docker, DockerHub y entorno de test) y su parte del Ejercicio 4 (arquitectura de despliegue y buenas prácticas del Dockerfile).
+Además, el cliente quiere el producto desplegado en producción con alta disponibilidad (varios servidores en ISARD, balanceador y almacenamiento compartido).
 
-Fuera del alcance: Ejercicio 3 (alta disponibilidad) y vídeo de reunión con el cliente (Ejercicio 4B).
+Reparto (somos dos, así que el rol de Project Manager lo asume Alex):
+- **Alex** (CMS Developer & QA + Project Manager): Ejercicio 1 (el módulo) y, del Ejercicio 4, la documentación del plugin y el anexo de código, la planificación, la ampliación de la memoria, el documento de entrega y su parte del vídeo con el cliente.
+- **Oriol** (SysAdmin & DevOps): Ejercicio 2 (imagen Docker, DockerHub y entorno de test), Ejercicio 3 (alta disponibilidad) y, del Ejercicio 4, la arquitectura de despliegue, las buenas prácticas del Dockerfile y su parte del vídeo con el cliente.
+- Los dos: la presentación en clase (Ejercicio 4C). Cada uno tiene que poder responder sobre todas las partes.
+
 
 ## 3. Contrato (valores comunes a los dos)
 
@@ -49,7 +54,8 @@ Fuera del alcance: Ejercicio 3 (alta disponibilidad) y vídeo de reunión con el
 | Ruta del módulo en el repo | `modules/custom/cc_sentiment/` |
 | Ruta del módulo en el contenedor | `/opt/drupal/web/modules/custom/cc_sentiment/` |
 | Compose principal (desarrollo) | `docker-compose.yml`: `drupal`, `db`, `ollama` y `ollama-init` |
-| Compose de test | `docker-compose.test.yml` (con la imagen propia y el proxy) |
+| Compose de test (Ej. 2) | `despliegue/test/docker-compose.yml` (imagen propia, MariaDB, Ollama y proxy Nginx) |
+| Producción (Ej. 3) | `despliegue/produccion/`: `srv1` base de datos + NFS, `srv2` y `srv3` Drupal, `srv4` Ollama + balanceador + réplica |
 | Variables sensibles | `.env` (plantilla en `.env.example`) |
 | api_url por defecto | `http://ollama:11434/api/generate` |
 | Modelo | `qwen3:0.6b` |
@@ -64,8 +70,8 @@ Si necesitas cambiar un valor del contrato, cámbialo, apúntalo en «Peticiones
 
 | Persona | Rama | Ficheros principales |
 |---|---|---|
-| Alex | `plugin` | `modules/custom/cc_sentiment/**`, `docs/documentacion-alex.md`, `docs/capturas/ex1-*`, `docs/evidencias/ex1-*`, `estado/alex.md` |
-| Oriol | `docker` | `Dockerfile`, `.dockerignore`, `docker/**`, `docker-compose*.yml`, `.env.example`, `docs/documentacion-oriol.md`, `docs/capturas/ex2-*`, `docs/evidencias/ex2-*`, `estado/oriol.md` |
+| Alex | `plugin` | `modules/custom/cc_sentiment/**`, `docs/documentacion-alex.md`, `docs/memoria-ampliacion.md`, `docs/entrega.md`, `docs/capturas/ex1-*`, `docs/evidencias/ex1-*`, `estado/alex.md` |
+| Oriol | `docker` | `Dockerfile`, `.dockerignore`, `docker/**`, `despliegue/**`, `docker-compose.yml`, `.env.example`, `docs/documentacion-oriol.md`, `docs/capturas/ex2-*`, `docs/capturas/ex3-*`, `docs/evidencias/ex2-*`, `docs/evidencias/ex3-*`, `estado/oriol.md` |
 
 - Trabaja sobre todo en tus ficheros. Si necesitas un cambio en la parte de la otra persona, apúntalo en «Peticiones» de tu fichero de estado y sigue con lo que no dependa de ello. Si el cambio es pequeño y te bloquea (por ejemplo, un error en el compose), hazlo en tu rama y explícalo en la petición.
 - `CLAUDE.md`, `roles/` y `herramientas/` son comunes. Los cambios en ellos se hacen en `main`.
@@ -106,8 +112,11 @@ Normas:
 Solo lo que Claude no puede hacer por sí mismo:
 
 - Iniciar sesión en DockerHub, en GitHub y en Drupal en el navegador.
-- Ejecutar los comandos con `sudo` (por ejemplo, `herramientas/preparar_maquina.sh`).
-- Grabar el vídeo de demostración (Claude prepara el guion).
+- Ejecutar los comandos con `sudo` (por ejemplo, `herramientas/preparar_maquina.sh` o la instalación del NFS).
+- Crear las máquinas de ISARD del Ejercicio 3 y dar acceso SSH a Claude (`ssh-copy-id`).
+- Grabar los vídeos: la demostración del plugin (Ej. 1) y la reunión con el cliente en Google Meet (Ej. 4B). Claude prepara los guiones.
+- Pasar la planificación al Gantt y a la herramienta de seguimiento.
+- Añadir la ampliación a la memoria de la Parte 1 y entregar el documento en Google Classroom.
 - Pedir el merge a `main` cuando las dos personas estén de acuerdo.
 
 Cuando llegues a una de estas tareas, escribe **«ACCIÓN TUYA:»** seguido de lo que tiene que hacer la persona, exactamente y paso a paso. Mientras tanto, sigue con lo que no dependa de ello.
@@ -119,7 +128,9 @@ Cada persona tiene su propio documento: `docs/documentacion-alex.md` y `docs/doc
 Estilo:
 - En castellano y con un registro formal pero sencillo: frases cortas, vocabulario claro y sin adornos.
 - En primera persona del plural: «hemos creado», «hemos comprobado».
-- En cada paso: qué se ha hecho y para qué, cómo se ha hecho (comandos o ficheros clave), las capturas con su pie de figura, y los problemas encontrados y cómo se han resuelto.
+- Textos cortos: una o dos frases por paso que digan qué se hace y para qué. Explicaciones más largas solo donde el enunciado las pide (justificaciones, buenas prácticas, anexo de código).
+- En cada paso: qué se ha hecho, el comando o fichero clave, la captura con su pie de figura, y los problemas encontrados y cómo se han resuelto.
+- Comandos sencillos, de nivel de alumno de 2º ASIX: un comando por captura, sin bucles ni encadenamientos complicados.
 - Apunta los problemas a medida que ocurren. Si en un paso no hubo ninguno, no pongas el apartado.
 - Formato de las capturas, con la numeración de figuras correlativa dentro de cada documento:
   ```
@@ -128,4 +139,4 @@ Estilo:
   ```
 - Explica las cosas con palabras propias, sin copiar texto literal de documentación externa.
 - Los textos que ve el usuario de Drupal (panel, prompts, respuestas) van en catalán. La documentación y los mensajes al usuario de Claude Code, en castellano.
-- Comenta el código, el `Dockerfile` y los compose de forma clara, explicando el porqué de cada parte.
+- El `Dockerfile` y los compose no llevan comentarios: se explican en el documento, con el fragmento del fichero (o su captura) y una explicación corta debajo de qué hace cada parte y por qué.

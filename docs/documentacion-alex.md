@@ -3,7 +3,7 @@
 **Práctica:** AP04 · Evolutivo y despliegue del CMS (parte 2)
 **Proyecto:** Coll & Capitán Advocats · Drupal
 **Autor:** <RELLENAR: nombre y apellidos> · **Grupo:** <RELLENAR> · **Fecha:** <RELLENAR>
-**Rol:** CMS Developer & QA
+**Rol:** CMS Developer & QA · Project Manager
 
 ---
 
@@ -66,4 +66,7 @@
 <!-- PENDIENTE: D3 -->
 
 ## 5. Preparación de la defensa
+<!-- PENDIENTE: D7 -->
+
+## 6. Guion de la reunión con el cliente (mi parte)
 <!-- PENDIENTE: D6 -->
