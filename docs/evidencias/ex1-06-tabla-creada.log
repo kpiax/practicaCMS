@@ -1,0 +1,14 @@
+# Captura: ex1-06-tabla-creada
+# Fecha:   2026-12-02 23:03:23
+isard@alexcapitan:~/practicaCMS$ docker compose exec db sh -c 'mariadb -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE" -e "DESCRIBE cc_sentiment_log"'
+Field	Type	Null	Key	Default	Extra
+id	int(10) unsigned	NO	PRI	NULL	auto_increment
+cid	int(10) unsigned	NO	MUL	0	
+nid	int(10) unsigned	NO	MUL	0	
+uid	int(10) unsigned	NO		0	
+text	varchar(500)	NO			
+sentiment	varchar(64)	YES		NULL	
+response	varchar(255)	YES		NULL	
+status	varchar(16)	NO	MUL	pendent	
+created	int(11)	NO		0	
+changed	int(11)	NO		0	

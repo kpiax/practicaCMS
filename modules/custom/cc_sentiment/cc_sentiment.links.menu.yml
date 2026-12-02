@@ -1,0 +1,5 @@
+cc_sentiment.settings:
+  title: 'CC Sentiment'
+  description: "Configura l'anàlisi de sentiment dels comentaris i la resposta automàtica."
+  route_name: cc_sentiment.settings
+  parent: system.admin_config_services

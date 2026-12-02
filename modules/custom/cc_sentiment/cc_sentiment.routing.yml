@@ -1,0 +1,7 @@
+cc_sentiment.settings:
+  path: '/admin/config/services/cc-sentiment'
+  defaults:
+    _form: '\Drupal\cc_sentiment\Form\SettingsForm'
+    _title: 'CC Sentiment · Anàlisi de sentiment'
+  requirements:
+    _permission: 'administer site configuration'

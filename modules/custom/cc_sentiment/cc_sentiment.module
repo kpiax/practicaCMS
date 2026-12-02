@@ -1,0 +1,18 @@
+<?php
+
+/**
+ * @file
+ * Hooks del mòdul CC Sentiment.
+ */
+
+use Drupal\comment\CommentInterface;
+
+/**
+ * Implements hook_comment_insert().
+ *
+ * Drupal crida aquest hook just després de guardar un comentari nou.
+ * Tota la lògica és al servei cc_sentiment.processor; aquí només el cridem.
+ */
+function cc_sentiment_comment_insert(CommentInterface $comment): void {
+  \Drupal::service('cc_sentiment.processor')->process($comment);
+}

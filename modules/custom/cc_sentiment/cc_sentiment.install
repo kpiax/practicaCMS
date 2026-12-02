@@ -1,0 +1,78 @@
+<?php
+
+/**
+ * @file
+ * Instal·lació i desinstal·lació del mòdul CC Sentiment.
+ */
+
+use Drupal\user\Entity\User;
+
+/**
+ * Implements hook_schema().
+ *
+ * Defineix la taula pròpia cc_sentiment_log, on es guarda cada comentari
+ * capturat, el sentiment detectat, la resposta generada i l'estat del procés.
+ */
+function cc_sentiment_schema(): array {
+  $schema['cc_sentiment_log'] = [
+    'description' => 'Comentaris capturats i resultat de l\'anàlisi de sentiment.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE, 'description' => 'Identificador del registre.'],
+      'cid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0, 'description' => 'Id del comentari original.'],
+      'nid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0, 'description' => 'Id de l\'article.'],
+      'uid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0, 'description' => 'Autor del comentari.'],
+      'text' => ['type' => 'varchar', 'length' => 500, 'not null' => TRUE, 'default' => '', 'description' => 'Text capturat (màxim 500 caràcters).'],
+      'sentiment' => ['type' => 'varchar', 'length' => 64, 'not null' => FALSE, 'description' => 'Etiqueta de sentiment.'],
+      'response' => ['type' => 'varchar', 'length' => 255, 'not null' => FALSE, 'description' => 'Resposta generada per la IA.'],
+      'status' => ['type' => 'varchar', 'length' => 16, 'not null' => TRUE, 'default' => 'pendent', 'description' => 'pendent, ok o error.'],
+      'created' => ['type' => 'int', 'not null' => TRUE, 'default' => 0, 'description' => 'Data de creació.'],
+      'changed' => ['type' => 'int', 'not null' => TRUE, 'default' => 0, 'description' => 'Data de l\'última modificació.'],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'cid' => ['cid'],
+      'nid' => ['nid'],
+      'status' => ['status'],
+    ],
+  ];
+  return $schema;
+}
+
+/**
+ * Implements hook_install().
+ *
+ * Crea l'usuari assistent_cc, que signa les respostes automàtiques, i en
+ * guarda l'uid a l'State API per trobar-lo després sense buscar pel nom.
+ */
+function cc_sentiment_install(): void {
+  $existing = \Drupal::entityTypeManager()->getStorage('user')
+    ->loadByProperties(['name' => 'assistent_cc']);
+  $account = $existing ? reset($existing) : NULL;
+
+  if (!$account) {
+    $account = User::create([
+      'name' => 'assistent_cc',
+      'mail' => 'assistent_cc@example.com',
+      // Contrasenya aleatòria: ningú no ha d'iniciar sessió amb aquest usuari.
+      'pass' => \Drupal::service('password_generator')->generate(32),
+      'status' => 1,
+    ]);
+    $account->save();
+  }
+
+  \Drupal::state()->set('cc_sentiment.bot_uid', (int) $account->id());
+}
+
+/**
+ * Implements hook_uninstall().
+ *
+ * Elimina l'usuari assistent_cc (i, amb ell, les respostes que ha publicat)
+ * i l'entrada de l'State. La taula s'esborra sola perquè és a hook_schema().
+ */
+function cc_sentiment_uninstall(): void {
+  $uid = \Drupal::state()->get('cc_sentiment.bot_uid');
+  if ($uid && ($account = User::load($uid))) {
+    $account->delete();
+  }
+  \Drupal::state()->delete('cc_sentiment.bot_uid');
+}

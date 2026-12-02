@@ -1,0 +1,22 @@
+cc_sentiment.settings:
+  type: config_object
+  label: 'Configuració de CC Sentiment'
+  mapping:
+    sentiments:
+      type: sequence
+      label: 'Sentiments que pot detectar la IA'
+      sequence:
+        type: string
+        label: 'Sentiment'
+    api_url:
+      type: uri
+      label: "URL de l'API d'Ollama"
+    model:
+      type: string
+      label: 'Model'
+    prompt_sentiment:
+      type: text
+      label: "Prompt d'anàlisi de sentiment"
+    prompt_response:
+      type: text
+      label: 'Prompt de resposta'
