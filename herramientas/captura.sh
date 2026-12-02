@@ -10,6 +10,7 @@
 # Variables opcionales:
 #   CAPTURA_TIMEOUT  segundos máximos de espera al comando (por defecto 300)
 #   CAPTURA_GEOMETRIA  tamaño de la terminal en columnas x filas (por defecto 140x42)
+#   CAPTURA_FUENTE  tamaño de la letra (por defecto 11; con 9 caben unas 135 columnas en una pantalla de 960 px)
 
 set -uo pipefail
 
@@ -22,6 +23,7 @@ NOMBRE="$1"; shift
 CMD="$*"
 TIMEOUT="${CAPTURA_TIMEOUT:-300}"
 GEOMETRIA="${CAPTURA_GEOMETRIA:-140x42}"
+FUENTE="${CAPTURA_FUENTE:-11}"
 
 if [[ ! "$NOMBRE" =~ ^ex[0-9]+-[0-9]{2}(-[a-z0-9]+)*(-b)?$ ]]; then
   echo "Nombre no válido: '$NOMBRE'. Formato: exN-NN-descripcion-corta (minúsculas, números y guiones)." >&2
@@ -93,7 +95,7 @@ sleep 3600
 EOF
 
 TITULO="captura-$NOMBRE-$$"
-xterm -T "$TITULO" -geometry "$GEOMETRIA" -fa 'DejaVu Sans Mono' -fs 11 \
+xterm -T "$TITULO" -geometry "$GEOMETRIA" -fa 'DejaVu Sans Mono' -fs "$FUENTE" \
       -bg black -fg white -e bash "$TMP/ejecutar.sh" &
 XPID=$!
 
