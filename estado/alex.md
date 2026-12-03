@@ -57,6 +57,7 @@ Sí (2026-12-02). El código está terminado; solo faltan capturas web de docume
 - **Permisos de comentarios** del rol *authenticated*: `access comments`, `post comments` y `skip comment approval` (`drush role:perm:add authenticated 'access comments,post comments,skip comment approval'`). Para *anonymous*, `access comments`.
 - **Versión simplificada (2026-12-03):** el módulo ya no tiene `services.yml` ni clases en `src/` salvo el formulario. Integra la última versión de `origin/plugin`.
 - **Tiempo de respuesta:** el proceso es síncrono (4–9 s por comentario en CPU). Si hay un proxy delante (Nginx/HAProxy), su timeout tiene que ser mayor de 90 s.
+- **Formulario de comentarios:** en Firefox no aparecía el cuadro de texto (CKEditor 5 del formato `basic_html`). Lo he resuelto limitando `comment_body` de los comentarios a `restricted_html` (sin editor): `drush php:eval '$f = \Drupal\field\Entity\FieldConfig::loadByName("comment", "comment", "comment_body"); $f->setSetting("allowed_formats", ["restricted_html"])->save();'`. Conviene hacerlo también en el entrypoint de la imagen, después de la recipe.
 - **Prueba rápida:** crear un comentario en un artículo y mirar `SELECT sentiment, response, status FROM cc_sentiment_log`: tiene que salir `ok`.
 
 ## Peticiones para Oriol
