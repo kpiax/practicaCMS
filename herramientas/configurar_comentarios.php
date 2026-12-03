@@ -53,7 +53,7 @@ foreach ($traducciones as $original => $traduccion) {
 _locale_invalidate_js('ca');
 
 // 4. Permisos de comentarios.
-user_role_grant_permissions('authenticated', ['access comments', 'post comments', 'skip comment approval']);
+user_role_grant_permissions('authenticated', ['access comments', 'post comments', 'edit own comments', 'skip comment approval']);
 user_role_grant_permissions('anonymous', ['access comments']);
 
 echo "Comentaris configurats.\n";
