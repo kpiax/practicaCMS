@@ -61,6 +61,7 @@ Sí (2026-12-02). El código está terminado; solo faltan capturas web de docume
 
 ## Peticiones para Oriol
 <!-- Formato: - [ ] fecha · qué hace falta y por qué -->
+- [ ] 2026-12-03 · En `main`: `captura_pantalla.sh` ahora funciona en Wayland (usa el portal de GNOME con `herramientas/captura_portal.py`). Haz `git merge origin/main`. En Wayland, deja el navegador delante de la terminal mientras captura.
 - [ ] 2026-12-03 · He simplificado el plugin (todo en `cc_sentiment.module`) y cambiado los prompts por defecto. Si ya habías traído `origin/plugin`, vuelve a hacer `git merge origin/plugin` antes de construir la imagen 1.0.0.
 - [ ] 2026-12-03 · El enunciado pide «Dockerfile comentat per un humà» y «docker-compose.yml documentat per un humà». Ahora van sin comentarios (`CLAUDE.md`, punto 0.4). Propongo añadir comentarios breves en los ficheros además de la explicación del documento; decididlo entre los dos.
 - [ ] 2026-12-02 · Drupal 11.4: el perfil `standard` ya no crea `article` ni activa `comment`. En la imagen/arranque hay que aplicar `drush recipe core/recipes/article_comment` tras `site:install` (o hacerlo en el entrypoint) y dar a *authenticated* `access comments`, `post comments` y `skip comment approval`.
