@@ -1,0 +1,23 @@
+# Captura: ex1-04-estructura-modulo
+# Fecha:   2026-12-02 23:02:47
+isard@alexcapitan:~/practicaCMS$ tree modules/custom/cc_sentiment
+modules/custom/cc_sentiment
+├── cc_sentiment.info.yml
+├── cc_sentiment.install
+├── cc_sentiment.links.menu.yml
+├── cc_sentiment.module
+├── cc_sentiment.routing.yml
+├── cc_sentiment.services.yml
+├── config
+│   ├── install
+│   │   └── cc_sentiment.settings.yml
+│   └── schema
+│       └── cc_sentiment.schema.yml
+└── src
+    ├── Form
+    │   └── SettingsForm.php
+    ├── OllamaClient.php
+    ├── OllamaException.php
+    └── SentimentProcessor.php
+
+6 directories, 12 files

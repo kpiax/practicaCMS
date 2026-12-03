@@ -1,0 +1,64 @@
+<?php
+
+/**
+ * @file
+ * Instal·lació i desinstal·lació del mòdul CC Sentiment.
+ */
+
+use Drupal\user\Entity\User;
+
+/**
+ * Implements hook_schema().
+ *
+ * Crea la taula cc_sentiment_log: un registre per cada comentari capturat,
+ * amb el sentiment detectat, la resposta generada i l'estat del procés.
+ */
+function cc_sentiment_schema() {
+  $schema['cc_sentiment_log'] = [
+    'description' => 'Comentaris capturats i resultat de l\'anàlisi.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'not null' => TRUE],
+      'cid' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+      'nid' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+      'uid' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+      'text' => ['type' => 'varchar', 'length' => 500, 'not null' => TRUE, 'default' => ''],
+      'sentiment' => ['type' => 'varchar', 'length' => 64],
+      'response' => ['type' => 'varchar', 'length' => 255],
+      'status' => ['type' => 'varchar', 'length' => 16, 'not null' => TRUE, 'default' => 'pendent'],
+      'created' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+      'changed' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+    ],
+    'primary key' => ['id'],
+  ];
+  return $schema;
+}
+
+/**
+ * Implements hook_install().
+ *
+ * Crea l'usuari assistent_cc, que és qui signa les respostes automàtiques.
+ */
+function cc_sentiment_install() {
+  if (user_load_by_name('assistent_cc')) {
+    return;
+  }
+  User::create([
+    'name' => 'assistent_cc',
+    'mail' => 'assistent_cc@example.com',
+    // Contrasenya aleatòria: ningú no ha d'iniciar sessió amb aquest usuari.
+    'pass' => bin2hex(random_bytes(16)),
+    'status' => 1,
+  ])->save();
+}
+
+/**
+ * Implements hook_uninstall().
+ *
+ * Esborra l'usuari assistent_cc. La taula s'esborra sola.
+ */
+function cc_sentiment_uninstall() {
+  $user = user_load_by_name('assistent_cc');
+  if ($user) {
+    $user->delete();
+  }
+}

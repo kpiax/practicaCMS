@@ -1,0 +1,165 @@
+<?php
+
+/**
+ * @file
+ * Mòdul CC Sentiment: analitza el sentiment dels comentaris amb Ollama i
+ * publica una resposta automàtica.
+ */
+
+use Drupal\comment\CommentInterface;
+use Drupal\comment\Entity\Comment;
+
+/**
+ * Implements hook_comment_insert().
+ *
+ * Drupal crida aquesta funció cada vegada que es guarda un comentari nou.
+ * Passos: 1) guardar el text a la taula, 2) demanar el sentiment a la IA,
+ * 3) demanar la resposta a la IA i 4) publicar-la com a resposta.
+ */
+function cc_sentiment_comment_insert(CommentInterface $comment) {
+  // Només comentaris d'articles.
+  $node = $comment->getCommentedEntity();
+  if ($node->getEntityTypeId() != 'node' || $node->bundle() != 'article') {
+    return;
+  }
+
+  // No processem les respostes del nostre assistent (evita un bucle infinit).
+  if ($comment->getOwner()->getAccountName() == 'assistent_cc') {
+    return;
+  }
+
+  // Text del comentari, sense HTML i com a màxim 500 caràcters.
+  $text = strip_tags($comment->get('comment_body')->value);
+  $text = mb_substr(trim($text), 0, 500);
+  if ($text == '') {
+    return;
+  }
+
+  // 1. Guardem el text a la nostra taula amb l'estat "pendent".
+  $database = \Drupal::database();
+  $id = $database->insert('cc_sentiment_log')
+    ->fields([
+      'cid' => $comment->id(),
+      'nid' => $node->id(),
+      'uid' => $comment->getOwnerId(),
+      'text' => $text,
+      'status' => 'pendent',
+      'created' => time(),
+      'changed' => time(),
+    ])
+    ->execute();
+
+  // Llegim els paràmetres del panell de configuració.
+  $config = \Drupal::config('cc_sentiment.settings');
+  $sentiments = $config->get('sentiments');
+
+  try {
+    // 2. Anàlisi del sentiment: omplim les variables del prompt.
+    $prompt = str_replace(
+      ['{llista_sentiments}', '{text_usuari}'],
+      [implode(', ', $sentiments), $text],
+      $config->get('prompt_sentiment')
+    );
+    $answer = cc_sentiment_ask_ollama($prompt, $sentiments);
+    $sentiment = json_decode($answer, TRUE)['sentiment'] ?? '';
+    // Si la IA retorna una etiqueta que no és de la llista, posem neutralitat.
+    if (!in_array($sentiment, $sentiments)) {
+      $sentiment = 'neutralitat';
+    }
+
+    // 3. Resposta adaptada al sentiment (màxim 200 caràcters).
+    $prompt = str_replace(
+      ['{sentiment}', '{text_usuari}'],
+      [$sentiment, $text],
+      $config->get('prompt_response')
+    );
+    $reply = trim(cc_sentiment_ask_ollama($prompt), " \n\"");
+    $reply = mb_substr($reply, 0, 200);
+    if ($reply == '') {
+      throw new \Exception('La IA ha retornat una resposta buida.');
+    }
+
+    // 4. Publiquem la resposta i marquem el registre com a "ok".
+    cc_sentiment_publish_reply($comment, $reply);
+    $database->update('cc_sentiment_log')
+      ->fields([
+        'sentiment' => $sentiment,
+        'response' => $reply,
+        'status' => 'ok',
+        'changed' => time(),
+      ])
+      ->condition('id', $id)
+      ->execute();
+  }
+  catch (\Exception $e) {
+    // Si la IA falla, el comentari de l'usuari es queda guardat igualment.
+    // Marquem el registre com a "error" i ho apuntem al registre de Drupal.
+    $database->update('cc_sentiment_log')
+      ->fields(['status' => 'error', 'changed' => time()])
+      ->condition('id', $id)
+      ->execute();
+    \Drupal::logger('cc_sentiment')->error('Error amb Ollama: @msg', ['@msg' => $e->getMessage()]);
+  }
+}
+
+/**
+ * Envia un prompt a Ollama i retorna el text de la resposta.
+ *
+ * Si rep la llista de sentiments, demana a Ollama que respongui en JSON i que
+ * només pugui triar una etiqueta d'aquesta llista ({"sentiment": "..."}).
+ */
+function cc_sentiment_ask_ollama($prompt, $sentiments = NULL) {
+  $config = \Drupal::config('cc_sentiment.settings');
+
+  $body = [
+    'model' => $config->get('model'),
+    'prompt' => $prompt,
+    // Volem tota la resposta de cop i sense el "raonament" del model.
+    'stream' => FALSE,
+    'think' => FALSE,
+    // Temperatura baixa: respostes més previsibles.
+    'options' => ['temperature' => 0.2],
+  ];
+
+  if ($sentiments) {
+    $body['format'] = [
+      'type' => 'object',
+      'properties' => [
+        'sentiment' => ['type' => 'string', 'enum' => $sentiments],
+      ],
+      'required' => ['sentiment'],
+    ];
+    $body['options']['temperature'] = 0;
+  }
+
+  // Petició POST a l'API d'Ollama. Si falla, llança una excepció.
+  $response = \Drupal::httpClient()->post($config->get('api_url'), [
+    'json' => $body,
+    'timeout' => 90,
+  ]);
+
+  $data = json_decode($response->getBody(), TRUE);
+  return $data['response'] ?? '';
+}
+
+/**
+ * Publica la resposta com a comentari fill del comentari original.
+ */
+function cc_sentiment_publish_reply(CommentInterface $comment, $reply) {
+  $users = \Drupal::entityTypeManager()->getStorage('user')
+    ->loadByProperties(['name' => 'assistent_cc']);
+  $assistent = reset($users);
+
+  Comment::create([
+    'entity_type' => 'node',
+    'entity_id' => $comment->getCommentedEntityId(),
+    'field_name' => $comment->getFieldName(),
+    'comment_type' => $comment->bundle(),
+    // pid = comentari original, perquè la resposta surti dins del fil.
+    'pid' => $comment->id(),
+    'uid' => $assistent->id(),
+    'subject' => 'Resposta automàtica',
+    'comment_body' => ['value' => $reply, 'format' => 'plain_text'],
+    'status' => 1,
+  ])->save();
+}

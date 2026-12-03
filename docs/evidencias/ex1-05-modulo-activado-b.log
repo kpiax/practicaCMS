@@ -1,0 +1,8 @@
+# Captura: ex1-05-modulo-activado-b
+# Fecha:   2026-12-03 09:33:50
+isard@alexcapitan:~/practicaCMS$ docker compose exec drupal vendor/bin/drush pm:list --filter=cc_sentiment
+ ---------------- ----------------------------- --------- --------- 
+  Package          Name                          Status    Version  
+ ---------------- ----------------------------- --------- --------- 
+  Coll & Capitán   CC Sentiment (cc_sentiment)   Enabled            
+ ---------------- ----------------------------- --------- --------- 

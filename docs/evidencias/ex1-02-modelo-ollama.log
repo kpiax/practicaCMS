@@ -1,0 +1,5 @@
+# Captura: ex1-02-modelo-ollama
+# Fecha:   2026-12-02 22:57:55
+isard@alexcapitan:~/practicaCMS$ docker compose exec ollama ollama list
+NAME          ID              SIZE      MODIFIED       
+qwen3:0.6b    7df6b6e09427    522 MB    13 seconds ago    

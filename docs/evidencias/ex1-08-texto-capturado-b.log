@@ -1,0 +1,13 @@
+# Captura: ex1-08-texto-capturado-b
+# Fecha:   2026-12-03 09:35:11
+isard@alexcapitan:~/practicaCMS$ docker compose exec db sh -c 'mariadb -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE" -t -e "SELECT id, cid, nid, uid, text FROM cc_sentiment_log"'
++----+-----+-----+-----+------------------------------------------------------------------------------------------------------+
+| id | cid | nid | uid | text                                                                                                 |
++----+-----+-----+-----+------------------------------------------------------------------------------------------------------+
+|  1 |  63 |   2 |   2 | Moltes gràcies per l'article, m'ha aclarit molts dubtes sobre l'herència.                            |
+|  2 |  65 |   2 |   2 | Fa tres setmanes que espero una resposta i ningú del despatx em truca. Estic molt molest i enfadat.  |
+|  3 |  67 |   2 |   2 | Em preocupa que el meu cas s'allargui tant, no sé què passarà.                                       |
+|  4 |  69 |   2 |   2 | Quin és el termini per reclamar una indemnització per un accident de trànsit?                        |
+|  5 |  71 |   2 |   2 | No sabia que es podia reclamar després de tants anys, quina sorpresa!                                |
+|  6 |  73 |   2 |   2 | Prova amb Ollama sense connexió.                                                                     |
++----+-----+-----+-----+------------------------------------------------------------------------------------------------------+

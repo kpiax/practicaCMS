@@ -1,0 +1,13 @@
+# Captura: ex1-10-registro-completo-c
+# Fecha:   2026-12-03 09:35:29
+isard@alexcapitan:~/practicaCMS$ docker compose exec db sh -c 'mariadb -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE" -t -e "SELECT id, cid, LEFT(text,30) AS text, sentiment, LEFT(response,45) AS response, status FROM cc_sentiment_log"'
++----+-----+---------------------------------+-------------+------------------------------------------------+--------+
+| id | cid | text                            | sentiment   | response                                       | status |
++----+-----+---------------------------------+-------------+------------------------------------------------+--------+
+|  1 |  63 | Moltes gràcies per l'article,   | alegria     | Ens alegra que us hagi aclarit molts dubtes.   | ok     |
+|  2 |  65 | Fa tres setmanes que espero un  | enuig       | Lamentem la situació. Escriviu-nos al despatx  | ok     |
+|  3 |  67 | Em preocupa que el meu cas s'a  | malestar    | Sentim que estigueu preocupat. Escriviu-nos a  | ok     |
+|  4 |  69 | Quin és el termini per reclama  | neutralitat | Cada cas és diferent. Us recomanem demanar ci  | ok     |
+|  5 |  71 | No sabia que es podia reclamar  | sorpresa    | Efectivament, molta gent no ho sap. Si voleu   | ok     |
+|  6 |  73 | Prova amb Ollama sense connexi  | NULL        | NULL                                           | error  |
++----+-----+---------------------------------+-------------+------------------------------------------------+--------+
