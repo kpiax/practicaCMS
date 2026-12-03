@@ -133,7 +133,8 @@ El panel está en **Configuració → Serveis web → CC Sentiment** (`/admin/co
 - Los sentimientos se escriben uno por línea. Al guardar, se pasan a minúsculas y se quitan las líneas vacías.
 - Validaciones: todos los campos son obligatorios y la URL tiene que ser válida (de eso se encarga Drupal); además, el prompt de análisis tiene que contener `{llista_sentiments}` y `{text_usuari}`, y el de respuesta, `{sentiment}` y `{text_usuari}`.
 
-<!-- PENDIENTE captura web: Figura 8 · ex1-07-panel-configuracion -->
+![Figura 8. Panel de configuración del módulo](capturas/ex1-07-panel-configuracion.png)
+*Figura 8. Panel de configuración del módulo.*
 
 ### 1.5 Tarea 3 · Análisis de sentimiento con IA
 
@@ -178,12 +179,23 @@ Hemos creado cinco comentarios de tono distinto como `client_prova` en el artíc
 
 Las cinco etiquetas se detectan correctamente y cada respuesta tiene el tono que corresponde a su sentimiento.
 
-<!-- PENDIENTE captura web: Figura 9 · ex1-09-comentarios-prueba -->
+![Figura 9. Comentario de prueba y respuesta automática publicada en el artículo](capturas/ex1-09-comentarios-prueba.png)
+*Figura 9. Comentario de prueba y respuesta automática publicada en el artículo.*
 
 ![Figura 10. Registro completo de la tabla cc_sentiment_log](capturas/ex1-10-registro-completo-c.png)
 *Figura 10. Registro completo de la tabla cc_sentiment_log.*
 
-<!-- PENDIENTE captura web: Figura 11 · ex1-11-cambio-configuracion; Figura 12 · ex1-12-efecto-cambio -->
+Para comprobar que los cambios del panel se aplican sin tocar el código, hemos cambiado en el prompt de respuesta la respuesta modelo de `alegria` por «Ens alegra molt que us hagi servit. Us esperem al proper article del blog. Equip Coll & Capitán.». El cambio lo hemos guardado con Drush, y la Figura 11 muestra el panel con el valor nuevo. Después hemos creado un comentario de agradecimiento (cid 74): la respuesta automática ya usa la frase nueva y termina con la firma del despacho (Figura 12). Al acabar, hemos restaurado el valor por defecto.
+
+![Figura 11. Panel con la respuesta modelo de alegria cambiada](capturas/ex1-11-cambio-configuracion.png)
+*Figura 11. Panel con la respuesta modelo de alegria cambiada.*
+
+![Figura 12. Respuesta automática generada con la configuración nueva](capturas/ex1-12-efecto-cambio.png)
+*Figura 12. Respuesta automática generada con la configuración nueva.*
+
+#### Problemas con las capturas web
+
+El escritorio de la máquina usa Wayland, y el script `captura_pantalla.sh` (que usa `import` de ImageMagick) no puede capturar la pantalla completa: la imagen no se guarda. Lo hemos resuelto pidiendo la captura al portal de escritorio de GNOME (`org.freedesktop.portal.Screenshot`), que guarda una imagen real de toda la pantalla, y abriendo la misma ventana de autoría (`usuario@hostname` y fecha) que el script.
 
 ### 1.8 Problemas encontrados y soluciones
 
