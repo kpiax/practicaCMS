@@ -49,22 +49,24 @@ Sí (2026-12-02). El código está terminado; solo faltan capturas web de docume
 
 ## Notas para la integración
 <!-- Lo que Oriol tiene que saber o comprobar al meter el módulo en la imagen -->
-- **Ruta:** copiar `modules/custom/cc_sentiment/` a `/opt/drupal/web/modules/custom/cc_sentiment/`.
-- **api_url:** por defecto `http://ollama:11434/api/generate`. Si el servicio de Ollama tiene otro nombre (o en producción está en srv4), cámbiala después de activar el módulo: `drush config:set cc_sentiment.settings api_url http://<host>:11434/api/generate -y`.
-- **Modelo:** `qwen3:0.6b` descargado en Ollama antes de la primera petición. El módulo usa salida estructurada (campo `format` de `/api/generate`): hace falta una versión reciente de `ollama/ollama` (la imagen `latest` funciona).
+**Orden de instalación en el entrypoint** (todos los `drush` como `www-data`, nunca como `root`):
+
+1. `drush site:install standard ...` (Drupal 11.4: el perfil `standard` ya no crea `article` ni activa `comment`).
+2. `drush recipe core/recipes/article_comment`
+3. `drush en cc_sentiment -y` (crea la tabla `cc_sentiment_log` y el usuario `assistent_cc`).
+4. `drush php:script herramientas/configurar_comentarios.php` (copiado a la imagen): comentarios sin editor, formulario en página propia, textos en catalán y permisos de comentarios. Se puede ejecutar en cada arranque.
+5. Si Ollama no se llama `ollama` en la red: `drush config:set cc_sentiment.settings api_url http://<host>:11434/api/generate -y`.
+
+**Otros puntos:**
+- **Ruta del módulo:** `modules/custom/cc_sentiment/` → `/opt/drupal/web/modules/custom/cc_sentiment/`. Desde el 2026-12-03 es la versión simplificada (todo en `cc_sentiment.module`, sin `services.yml`).
 - **Drush** tiene que estar en la imagen (`composer require drush/drush`): la imagen oficial no lo trae.
-- **Drupal 11.4 y el perfil `standard`:** ya no crea el tipo `article` ni activa `comment`. Después de `drush site:install standard` hay que ejecutar `drush recipe core/recipes/article_comment`, y después `drush en cc_sentiment -y` (al arrancar, en el entrypoint).
-- **Permisos de comentarios** del rol *authenticated*: `access comments`, `post comments` y `skip comment approval` (`drush role:perm:add authenticated 'access comments,post comments,skip comment approval'`). Para *anonymous*, `access comments`.
-- **Versión simplificada (2026-12-03):** el módulo ya no tiene `services.yml` ni clases en `src/` salvo el formulario. Integra la última versión de `origin/plugin`.
-- **Tiempo de respuesta:** el proceso es síncrono (4–9 s por comentario en CPU). Si hay un proxy delante (Nginx/HAProxy), su timeout tiene que ser mayor de 90 s.
-- **Formulario de comentarios:** en Firefox no aparecía el cuadro de texto (CKEditor 5 del formato `basic_html`). Lo he resuelto limitando `comment_body` de los comentarios a `restricted_html` (sin editor): `drush php:eval '$f = \Drupal\field\Entity\FieldConfig::loadByName("comment", "comment", "comment_body"); $f->setSetting("allowed_formats", ["restricted_html"])->save();'`. Conviene hacerlo también en el entrypoint de la imagen, después de la recipe.
-- **Formulario en página propia:** el campo de comentarios de `article` tiene `form_location: false`, para que «Afegeix un nou comentari» abra el formulario en `/comment/reply/node/<nid>/comment` (con el formulario al final de la página, el enlace no bajaba hasta él). Conviene aplicarlo también en la imagen.
-- **Prueba rápida:** crear un comentario en un artículo y mirar `SELECT sentiment, response, status FROM cc_sentiment_log`: tiene que salir `ok`.
+- **Modelo:** `qwen3:0.6b` descargado antes de la primera petición. El módulo usa salida estructurada (campo `format` de `/api/generate`): hace falta una versión reciente de `ollama/ollama` (la `latest` funciona).
+- **Permisos de ficheros:** `sites/default/files` tiene que ser de `www-data`. Si un `drush` se ejecuta como `root`, aparecen errores «mkdir(): Permission denied» y partes de la web dejan de funcionar.
+- **Tiempo de respuesta:** el proceso es síncrono (4–9 s por comentario en CPU). Si hay un proxy delante (Nginx), su timeout tiene que ser mayor de 90 s.
+- **Prueba rápida:** desde la web, en un artículo, «Afegeix un nou comentari» → escribir → «Desa». Al volver al artículo tiene que salir la «Resposta automàtica» de `assistent_cc`, y en `SELECT sentiment, response, status FROM cc_sentiment_log` el estado `ok`.
 
 ## Peticiones para Oriol
 <!-- Formato: - [ ] fecha · qué hace falta y por qué -->
-- [ ] 2026-12-03 · En `main`: `captura_pantalla.sh` ahora funciona en Wayland (usa el portal de GNOME con `herramientas/captura_portal.py`). Haz `git merge origin/main`. En Wayland, deja el navegador delante de la terminal mientras captura.
-- [ ] 2026-12-03 · He simplificado el plugin (todo en `cc_sentiment.module`) y cambiado los prompts por defecto. Si ya habías traído `origin/plugin`, vuelve a hacer `git merge origin/plugin` antes de construir la imagen 1.0.0.
-- [ ] 2026-12-03 · El enunciado pide «Dockerfile comentat per un humà» y «docker-compose.yml documentat per un humà». Ahora van sin comentarios (`CLAUDE.md`, punto 0.4). Propongo añadir comentarios breves en los ficheros además de la explicación del documento; decididlo entre los dos.
-- [ ] 2026-12-02 · Drupal 11.4: el perfil `standard` ya no crea `article` ni activa `comment`. En la imagen/arranque hay que aplicar `drush recipe core/recipes/article_comment` tras `site:install` (o hacerlo en el entrypoint) y dar a *authenticated* `access comments`, `post comments` y `skip comment approval`.
-- [ ] 2026-12-02 · La imagen oficial no trae Drush: tiene que ir instalado en la imagen propia (`composer require drush/drush`).
+- [ ] 2026-12-03 · Lee el apartado «0b. Cambios del 2026-12-03» de `CLAUDE.md` (en `main`): enunciado original en `docs/enunciado.md`, plugin simplificado, script de comentarios, `drush` como `www-data`, capturas en Wayland y no cambiar de rama en la carpeta montada.
+- [ ] 2026-12-03 · Trae `origin/plugin` a `docker` (versión simplificada) y sigue el «Orden de instalación» de arriba en el entrypoint antes de construir la imagen 1.0.0.
+- [ ] 2026-12-03 · El enunciado pide «Dockerfile comentat per un humà» y «docker-compose.yml documentat per un humà», y ahora van sin comentarios (`CLAUDE.md`, punto 0.4). Propuesta: añadir comentarios breves en los ficheros además de la explicación del documento. Decididlo entre los dos.
