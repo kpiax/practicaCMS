@@ -495,37 +495,13 @@ Tareas de la Parte 2 hechas por Oriol (SysAdmin & DevOps), para pasarlas al Gant
 | 10 | Imagen 1.0.0 y publicación en DockerHub | 2026-12-03 | 2026-12-03 | 1 | Oriol | Hecha |
 | 11 | Redespliegue del entorno de test con la 1.0.0 | 2026-12-03 | 2026-12-03 | 0,5 | Oriol | Hecha |
 | 12 | Pruebas funcionales P1–P4 | 2026-12-03 | 2026-12-03 | 2 | Oriol | Hecha |
-| 13 | Guion y grabación de la reunión con el cliente | 2026-12-02 | — | 2 | Oriol y Alex | Guion hecho; falta grabar |
-| 14 | Preparación de la defensa | 2026-12-02 | 2026-12-03 | 1,5 | Oriol | Hecha |
-| 15 | Revisión final y merge a `main` | 2026-12-03 | — | 1 | Oriol | Revisión hecha; merge pendiente |
-| | **Total** | | | **24,5** | | |
+| 13 | Preparación de la defensa | 2026-12-02 | 2026-12-03 | 1,5 | Oriol | Hecha |
+| 14 | Revisión final y merge a `main` | 2026-12-03 | — | 1 | Oriol | Revisión hecha; merge pendiente |
+| | **Total** | | | **22,5** | | |
 
 Dependencia principal: las tareas 9 a 12 no podían empezar hasta que Alex marcase el plugin como «listo para integrar» (2026-12-02; versión simplificada el 2026-12-03).
 
-## 4. Guion de la reunión con el cliente (mi parte)
-
-Reunión en Google Meet con el cliente (Coll & Capitán Advocats). Mi parte dura **5 minutos como máximo**, compartiendo mi pantalla. Antes de empezar, conviene tener abiertas estas pestañas y terminales:
-- terminal en `despliegue/test/`, con el entorno en marcha;
-- navegador con el Drupal de test (`http://192.168.120.98/`), con la sesión de admin iniciada;
-- navegador con el repositorio de DockerHub;
-- un artículo del blog con algún comentario ya respondido (node/1), por si Ollama tarda;
-- el texto del comentario de la demo preparado para pegarlo, por ejemplo: «Moltes gràcies per l'article, m'ha aclarit molts dubtes sobre el lloguer.».
-
-| Tiempo | Qué digo | Qué enseño en pantalla |
-|---|---|---|
-| 0:00–0:30 | «Ahora os explico cómo hemos empaquetado el producto y cómo está desplegado. Alex os ha enseñado qué hace el módulo; yo os enseño dónde vive.» | — |
-| 0:30–1:30 | «Todo el producto (Drupal, el módulo y sus dependencias) está en una imagen Docker propia, publicada en DockerHub. Cualquier servidor con Docker puede descargarla, y el módulo ya viene instalado y activado. No hay contraseñas dentro: se configuran en cada servidor.» | Página de DockerHub con las etiquetas `1.0.0` y `latest`. |
-| 1:30–2:45 | «El entorno de test tiene cuatro piezas: un proxy, que es la única puerta de entrada; Drupal con el módulo; la base de datos; y Ollama, la IA, que funciona dentro de vuestro servidor. Los comentarios de vuestros clientes no salen nunca a un servicio externo.» | Diagrama del apartado 2.1 y `docker compose ps`. |
-| 2:45–4:15 | «Os lo enseño funcionando: un cliente comenta un artículo… y en unos segundos aparece la respuesta automática, firmada por el asistente del despacho. En la base de datos queda registrado el comentario, el sentimiento detectado y la respuesta.» | Prueba P1 + P3 en directo en node/2 y consulta de `cc_sentiment_log` (P2) con el comando de la Figura 17. |
-| 4:15–4:45 | «Si queréis cambiar el tono de las respuestas o el modelo de IA, se hace desde este panel, sin tocar código.» | Panel de configuración del módulo (P4). |
-| 4:45–5:00 | «Con esto, el producto está listo para pasar a producción. ¿Tenéis alguna pregunta?» | — |
-
-Preguntas que puede hacer el cliente y respuestas cortas:
-- **¿Qué pasa si se cae la IA?** El comentario se publica igualmente; solo falta la respuesta automática. Queda apuntado como `error` en el registro, para poder revisarlo.
-- **¿Dónde están nuestros datos?** En la base de datos del servidor, dentro de un volumen de Docker. No salen a ningún servicio externo.
-- **¿Cómo se actualiza?** Publicamos una nueva versión de la imagen y en el servidor solo hay que cambiar `VERSION` en `.env` y ejecutar `docker compose up -d`. Los datos se conservan.
-
-## 5. Preparación de la defensa
+## 4. Preparación de la defensa
 
 **Imagen Docker**
 

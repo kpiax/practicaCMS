@@ -25,7 +25,7 @@ Formato de cada paso terminado: `- [x] A3 · Construir con el módulo provisiona
 - [x] E2 · Arquitectura de despliegue (test) · 2026-12-02
 - [x] E3 · Enlace a DockerHub y despliegue desde cero · 2026-12-03
 - [x] E4 · Planificación · 2026-12-03
-- [x] E5 · Guion de la reunión con el cliente (vídeo grabado: [ ]) · 2026-12-03
+- [x] E5 · ~~Guion de la reunión con el cliente~~ · 2026-12-03 · No se hace (decisión del 2026-12-03)
 - [x] E6 · Preparación de la defensa (17 preguntas) · 2026-12-03
 - [x] E7 · Revisión final · 2026-12-03 (rama lista para el merge a `main`)
 
@@ -45,6 +45,7 @@ https://hub.docker.com/r/oriolcoll7/cc-sentiment (etiquetas `1.0.0` y `latest`, 
 <!-- Formato: - [ ] fecha · qué hace falta y por qué -->
 - [ ] 2026-12-02 · **Drupal 11.4 ya no crea el tipo «Article» al instalar con el perfil `standard`** (no hay ningún tipo de contenido ni comentarios). En tu entorno de desarrollo, aplícalo con `drush recipe core/recipes/article_comment`. La imagen ya lo hace sola al instalar (`docker/entrypoint.sh`). Si tu módulo crea o necesita algo más del tipo `article`, dímelo en «Notas para la integración».
 - [ ] 2026-12-02 · **No hacemos el Ejercicio 3 (alta disponibilidad).** Lo he quitado en `main` de `CLAUDE.md`, el `README.md`, `roles/ORIOL.md` y `roles/ALEX.md`. En tu rol cambian tres cosas de D8: el apartado 3 de la memoria ya no tiene entorno de producción, la entrega va de los Ejercicios 1, 2 y 4 indicando que el 3 no se ha hecho, y en la defensa ya no está la pregunta del balanceador. Haz `git merge origin/main` en `plugin` para recibirlo.
-- [ ] 2026-12-03 · Imagen `oriolcoll7/cc-sentiment:1.0.0` publicada y probada en el entorno de test (P1–P4 correctas). Para tu D6, la demo de la reunión puede usar http://192.168.120.98/node/2. Nota: en P4 el modelo siguió solo en parte la respuesta modelo nueva (primera frase sí, el final de otra plantilla); por si lo comentas en la memoria.
+- [ ] 2026-12-03 · **Ya no hacemos el vídeo de la reunión con el cliente (Ejercicio 4B).** Lo he quitado en `main` de `CLAUDE.md`, el `README.md` y los roles. En tu rol desaparece D6; en el documento de entrega (D8) indica que el 4B no se ha hecho. Haz `git merge origin/main` en `plugin`.
+- [ ] 2026-12-03 · Imagen `oriolcoll7/cc-sentiment:1.0.0` publicada y probada en el entorno de test (P1–P4 correctas). Nota: en P4 el modelo siguió solo en parte la respuesta modelo nueva (primera frase sí, el final de otra plantilla); por si lo comentas en la memoria.
 - [ ] 2026-12-03 · Plugin integrado en la imagen 1.0.0 siguiendo tu «Orden de instalación» (con `--locale=ca` en el `site:install`). Sobre los comentarios en el Dockerfile y los compose (punto 0b.7): mi propuesta es dejarlos sin comentarios y explicarlos línea a línea en mi documento (apartados 1.1 y 1.4), que es lo que pide el punto 0.4. Si prefieres añadirlos, dímelo y los añado.
 - [ ] 2026-12-02 · Contrato: el usuario de DockerHub es `oriolcoll7` (ya está en `CLAUDE.md`). La imagen es `oriolcoll7/cc-sentiment`.
