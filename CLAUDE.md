@@ -10,7 +10,7 @@ Este repositorio lo usan dos personas, Alex y Oriol, cada una con su propio Clau
 4. **El `Dockerfile` y los compose van sin comentarios.** Claude los explica en texto en la documentación (fragmento o captura del fichero y, debajo, una explicación corta), como en las prácticas de Apache.
 5. **Oriol no tiene que esperar al merge a `main`** para recibir el plugin: cuando Alex lo marque como listo, trae `origin/plugin` a la rama `docker` (ver `roles/ORIOL.md`, C1).
 6. **Imagen base del contrato: `drupal:11-apache`.**
-7. **Se hace el enunciado completo excepto el Ejercicio 3 (alta disponibilidad), que no hacemos.** Sí se hace el vídeo de la reunión con el cliente (Ejercicio 4B). Alex se encarga de las tareas del rol de Project Manager: memoria, planificación y documento de entrega (D5–D8 de `roles/ALEX.md`). Se quitan los pasos opcionales que el enunciado no pide.
+7. **Se hace el enunciado completo excepto el Ejercicio 3 (alta disponibilidad), que no hacemos.** Tampoco se hace el vídeo de la reunión con el cliente (Ejercicio 4B): ver 0b.8. Alex se encarga de las tareas del rol de Project Manager: memoria, planificación y documento de entrega (D5–D8 de `roles/ALEX.md`). Se quitan los pasos opcionales que el enunciado no pide.
 8. **Ficheros de despliegue en `despliegue/test/`**: `docker-compose.yml` del entorno de test del Ejercicio 2.
 9. **Capturas web con autoría:** `captura_pantalla.sh` muestra en pantalla una ventana con `usuario@hostname` y la fecha mientras captura.
 
@@ -27,6 +27,7 @@ Este repositorio lo usan dos personas, Alex y Oriol, cada una con su propio Clau
 5. **Capturas web en Wayland.** `captura_pantalla.sh` usa ahora el portal de capturas de GNOME (`herramientas/captura_portal.py`) cuando `import` no puede leer la pantalla. En Wayland no se puede traer el navegador al frente: la persona tiene que dejar Firefox delante de la terminal mientras se captura. Con una URL que lleve ancla (`#comment-74`, `#edit-prompt-response`) la página se abre ya en la parte que interesa.
 6. **No cambies de rama en la carpeta que monta el compose de desarrollo** (`modules/custom` está montado en el contenedor): en `main` el módulo no existe y Drupal deja de encontrarlo. Para hacer cambios en `main`, usa una copia aparte (`git worktree add <carpeta> main`).
 7. **Pendiente de decidir entre los dos:** el enunciado pide «Dockerfile comentat per un humà» y «docker-compose.yml documentat per un humà», y el punto 0.4 dice que van sin comentarios. Se propone añadir comentarios breves en los ficheros además de la explicación en la documentación.
+8. **No se hace el vídeo de la reunión con el cliente (Ejercicio 4B).** Decisión del 2026-12-03. Se quitan E5 de Oriol y D6 de Alex; en el documento de entrega se indica que el 4B no se ha hecho.
 
 ## 1. Al empezar cada sesión (en este orden)
 
@@ -50,8 +51,8 @@ Práctica de 2º ASIX (RA3, AP04 parte 2). El cliente ficticio es el despacho de
 3. el producto se entregue como imagen Docker propia y se despliegue en un entorno de test en ISARD.
 
 Reparto (somos dos, así que el rol de Project Manager lo asume Alex):
-- **Alex** (CMS Developer & QA + Project Manager): Ejercicio 1 (el módulo) y, del Ejercicio 4, la documentación del plugin y el anexo de código, la planificación, la ampliación de la memoria, el documento de entrega y su parte del vídeo con el cliente.
-- **Oriol** (SysAdmin & DevOps): Ejercicio 2 (imagen Docker, DockerHub y entorno de test) y, del Ejercicio 4, la arquitectura de despliegue, las buenas prácticas del Dockerfile y su parte del vídeo con el cliente.
+- **Alex** (CMS Developer & QA + Project Manager): Ejercicio 1 (el módulo) y, del Ejercicio 4, la documentación del plugin y el anexo de código, la planificación, la ampliación de la memoria y el documento de entrega.
+- **Oriol** (SysAdmin & DevOps): Ejercicio 2 (imagen Docker, DockerHub y entorno de test) y, del Ejercicio 4, la arquitectura de despliegue y las buenas prácticas del Dockerfile.
 - Los dos: la presentación en clase (Ejercicio 4C). Cada uno tiene que poder responder sobre todas las partes.
 
 
@@ -124,7 +125,7 @@ Solo lo que Claude no puede hacer por sí mismo:
 
 - Iniciar sesión en DockerHub, en GitHub y en Drupal en el navegador.
 - Ejecutar los comandos con `sudo` (por ejemplo, `herramientas/preparar_maquina.sh`).
-- Grabar los vídeos: la demostración del plugin (Ej. 1) y la reunión con el cliente en Google Meet (Ej. 4B). Claude prepara los guiones.
+- Grabar el vídeo de la demostración del plugin (Ej. 1). Claude prepara el guion.
 - Pasar la planificación al Gantt y a la herramienta de seguimiento.
 - Añadir la ampliación a la memoria de la Parte 1 y entregar el documento en Google Classroom.
 - Pedir el merge a `main` cuando las dos personas estén de acuerdo.
