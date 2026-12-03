@@ -14,6 +14,20 @@ Este repositorio lo usan dos personas, Alex y Oriol, cada una con su propio Clau
 8. **Ficheros de despliegue en `despliegue/test/`**: `docker-compose.yml` del entorno de test del Ejercicio 2.
 9. **Capturas web con autoría:** `captura_pantalla.sh` muestra en pantalla una ventana con `usuario@hostname` y la fecha mientras captura.
 
+## 0b. Cambios del 2026-12-03 (léelos antes de empezar)
+
+1. **El enunciado original está en `docs/enunciado.md`.** Ante cualquier duda sobre qué se pide, manda el enunciado; los roles son un resumen.
+2. **Plugin simplificado** (rama `plugin`). Para que se pueda explicar en la defensa oral, toda la lógica está en `cc_sentiment.module` (tres funciones); ya no hay `services.yml` ni clases en `src/` salvo el formulario. Los prompts por defecto han cambiado (criterios por etiqueta y una respuesta modelo por sentimiento). Para integrarlo basta con `drush en cc_sentiment`.
+3. **Ajustes del sitio para los comentarios: `herramientas/configurar_comentarios.php`.** Tras `drush recipe core/recipes/article_comment` y `drush en cc_sentiment`, hay que ejecutar `drush php:script configurar_comentarios.php`. Hace cuatro cosas que no están en el módulo:
+   - comentarios en formato «HTML restringit», sin el editor CKEditor 5 (en Firefox no aparecía el cuadro de texto);
+   - formulario de comentarios en una página propia (si no, el enlace «Afegeix un nou comentari» no llegaba a los campos);
+   - traducción al catalán de los textos del frontal que Drupal no trae traducidos («Afegeix un comentari a…», «Comentari», «Comentaris», «Respostes»…);
+   - permisos de comentarios de *authenticated* y *anonymous*.
+4. **Drush dentro del contenedor, siempre como `www-data`** (`docker compose exec -u www-data drupal ...`). Si se ejecuta como `root`, las carpetas de `sites/default/files` quedan de `root`, Apache no puede escribir y aparecen errores «mkdir(): Permission denied». Si ya ha pasado: `chown -R www-data:www-data /opt/drupal/web/sites/default/files`.
+5. **Capturas web en Wayland.** `captura_pantalla.sh` usa ahora el portal de capturas de GNOME (`herramientas/captura_portal.py`) cuando `import` no puede leer la pantalla. En Wayland no se puede traer el navegador al frente: la persona tiene que dejar Firefox delante de la terminal mientras se captura. Con una URL que lleve ancla (`#comment-74`, `#edit-prompt-response`) la página se abre ya en la parte que interesa.
+6. **No cambies de rama en la carpeta que monta el compose de desarrollo** (`modules/custom` está montado en el contenedor): en `main` el módulo no existe y Drupal deja de encontrarlo. Para hacer cambios en `main`, usa una copia aparte (`git worktree add <carpeta> main`).
+7. **Pendiente de decidir entre los dos:** el enunciado pide «Dockerfile comentat per un humà» y «docker-compose.yml documentat per un humà», y el punto 0.4 dice que van sin comentarios. Se propone añadir comentarios breves en los ficheros además de la explicación en la documentación.
+
 ## 1. Al empezar cada sesión (en este orden)
 
 1. Lee el fichero `.rol` de la raíz del repositorio.
