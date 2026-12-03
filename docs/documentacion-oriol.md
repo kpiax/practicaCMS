@@ -2,7 +2,7 @@
 
 **Práctica:** AP04 · Evolutivo y despliegue del CMS (parte 2)
 **Proyecto:** Coll & Capitán Advocats · Drupal
-**Autor:** <RELLENAR: nombre y apellidos> · **Grupo:** <RELLENAR> · **Fecha:** <RELLENAR>
+**Autor:** Oriol Coll · **Grupo:** 2ASIXgC · **Fecha:** 03/12/2026
 **Rol:** SysAdmin & DevOps
 
 ---
