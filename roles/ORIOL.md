@@ -1,4 +1,4 @@
-# Rol: Oriol · SysAdmin & DevOps · Ejercicio 2 (producto final y test) + Ejercicio 3 (alta disponibilidad) + su parte del Ejercicio 4
+# Rol: Oriol · SysAdmin & DevOps · Ejercicio 2 (producto final y test) + su parte del Ejercicio 4
 
 Rama de trabajo: `docker`. Los pasos de este fichero están repetidos como lista en `estado/oriol.md`. Márcalos allí con la fecha a medida que los termines.
 
@@ -9,52 +9,8 @@ El `Dockerfile` y los `docker-compose.yml` van **sin comentarios**. Su explicaci
 Ficheros de despliegue:
 - `Dockerfile`, `.dockerignore` y `docker/` (raíz): la imagen propia.
 - `despliegue/test/`: entorno de test (Ejercicio 2), con su `docker-compose.yml`, `.env.example` y `nginx/`.
-- `despliegue/produccion/`: entorno de alta disponibilidad (Ejercicio 3), una carpeta por servidor.
 
----
-
-## Paso 0 · Preparar las máquinas del Ejercicio 3 (obligatorio antes de empezar)
-
-**No empieces la Fase A hasta que este paso esté hecho y marcado en `estado/oriol.md`.**
-
-En la primera sesión, antes de hacer nada más, explícale a Oriol lo siguiente con estas mismas ideas, en castellano y de forma clara:
-
-> El Ejercicio 3 pide desplegar el producto en varios servidores, para que si uno se cae la web siga funcionando. Como mínimo: un servidor con la base de datos, dos con una copia de Drupal cada uno, Ollama, un balanceador que reparta las visitas entre los dos Drupal y almacenamiento compartido (NFS).
->
-> Tu máquina actual de ISARD (esta) hará de `srv4`. Necesitas **tres máquinas nuevas**:
->
-> | Máquina | Qué tendrá |
-> |---|---|
-> | `srv1` (nueva) | MariaDB principal y la carpeta compartida (NFS) |
-> | `srv2` (nueva) | Drupal con el plugin, copia 1 |
-> | `srv3` (nueva) | Drupal con el plugin, copia 2 |
-> | `srv4` (esta) | Ollama, el balanceador Nginx y una réplica de la base de datos |
->
-> ```
->             Usuario
->                ↓
->    srv4: balanceador Nginx ── Ollama
->           ↙            ↘
->    srv2: Drupal      srv3: Drupal
->           ↘            ↙
->    srv1: MariaDB + NFS  ──→  réplica en srv4
-> ```
-
-Después, pídele que haga esto (con el formato «ACCIÓN TUYA:» y paso a paso):
-
-1. En ISARD, crear tres escritorios nuevos con la misma plantilla que esta máquina (Ubuntu con Docker) y llamarlos `srv1`, `srv2` y `srv3`.
-2. Conectar las cuatro máquinas (también esta) a **la misma red**, la que os dio el profesor, para que se vean entre ellas.
-3. Arrancarlas y decirte la IP de cada una en esa red (con `ip a` en cada máquina).
-4. En esta máquina, ejecutar `ssh-keygen` (si no tiene clave; Enter a todo) y después `ssh-copy-id <usuario>@<ip>` para `srv1`, `srv2` y `srv3`. Cada uno pide la contraseña de esa máquina una sola vez.
-
-Avísale también de que:
-- las cuatro máquinas solo tienen que estar encendidas cuando se trabaja en el Ejercicio 3 (Fase D), que llega al final;
-- si ISARD no le deja crear tantas máquinas, te lo diga: se puede juntar Ollama con la base de datos, pero las dos copias de Drupal tienen que estar en servidores distintos.
-
-Cuando te dé las IPs:
-- apúntalas en «IPs de los servidores» de `estado/oriol.md`;
-- comprueba el acceso con `ssh <usuario>@<ip> hostname` para cada una → captura `ex3-01-servidores`;
-- si funciona, marca el Paso 0 con la fecha, haz commit y empieza la Fase A. Si algún `ssh` falla, dile qué ha fallado y espera a que lo arregle.
+No hacemos el Ejercicio 3 (alta disponibilidad).
 
 ---
 
@@ -156,77 +112,20 @@ Commit y `git push origin docker`.
 
 ---
 
-## Fase D · Alta disponibilidad multi-servidor (Ejercicio 3)
-
-Se hace con la imagen `1.0.0` de DockerHub. Arquitectura mínima que pide el enunciado:
-
-| Servidor (VM de ISARD) | Servicios | Carpeta |
-|---|---|---|
-| `srv1` | MariaDB principal + servidor NFS (almacenamiento compartido) | `despliegue/produccion/srv1-db/` |
-| `srv2` | Drupal con el plugin (instancia 1) | `despliegue/produccion/web/` |
-| `srv3` | Drupal con el plugin (instancia 2) | `despliegue/produccion/web/` (el mismo fichero) |
-| `srv4` (tu máquina de test) | Ollama + balanceador Nginx + réplica de MariaDB | `despliegue/produccion/srv4-ia-lb/` |
-
-**D1. Comprobar las máquinas.** Las máquinas se prepararon en el Paso 0. Enciende `srv1`, `srv2` y `srv3` si están apagadas (→ ACCIÓN TUYA si hace falta) y comprueba que sigues entrando por SSH a todas.
-
-**D2. `srv1`: base de datos y NFS.**
-- `docker-compose.yml` con MariaDB (puerto 3306 abierto solo a la red de las VMs), con el log binario activado y un usuario de replicación, todo desde `.env`.
-- Script `nfs-setup.sh` que instala `nfs-kernel-server`, crea `/srv/cc/files` y `/srv/cc/modules` (propietario uid 33, `www-data`) y los exporta a la red de las VMs. → ACCIÓN TUYA: ejecutarlo con `sudo` en `srv1`.
-- Capturas: `ex3-02-srv1-db` (`docker compose ps`) y `ex3-03-nfs-exports` (`exportfs -v`).
-
-**D3. `srv4`: Ollama, réplica y balanceador.**
-- `docker-compose.yml` con:
-  - `ollama` (puerto 11434 abierto a la red de las VMs) y `ollama-init` con `qwen3:0.6b`;
-  - `db-replica`: MariaDB configurada como réplica de `srv1` (si la replicación no funciona tras tres intentos, documenta el motivo, porque el enunciado la pide «si és possible»);
-  - `lb`: Nginx con un `upstream` hacia `srv2:8080` y `srv3:8080`, con `max_fails` y `fail_timeout`, `proxy_next_upstream` y la cabecera de respuesta `X-Servidor: $upstream_addr`, y un `log_format` que guarde `upstream_addr`.
-- Capturas: `ex3-04-srv4-servicios` y `ex3-05-replica-estado` (`SHOW REPLICA STATUS\G`, filtrado).
-
-**D4. `srv2` y `srv3`: las dos instancias de Drupal.**
-- Un único `despliegue/produccion/web/docker-compose.yml` que se usa en los dos servidores:
-  - imagen `<usuario>/cc-sentiment:1.0.0`, puerto 8080;
-  - base de datos en `srv1`, `OLLAMA_API_URL=http://<ip-srv4>:11434/api/generate`;
-  - el mismo `hash_salt` y las mismas variables en los dos (desde `.env`);
-  - volúmenes NFS de `srv1` (driver `local` con `type: nfs`): `/srv/cc/files` → `sites/default/files` (ficheros subidos) y `/srv/cc/modules` → `modules/custom` (ficheros del plugin).
-- La primera vez, copia el plugin de la imagen al NFS antes de arrancar (por ejemplo, con un `docker run --rm` que monte el volumen NFS y copie `modules/custom/cc_sentiment`).
-- Arranca primero `srv2` (instala Drupal si la base de datos está vacía) y después `srv3` (ve las tablas y no reinstala).
-- Capturas: `ex3-06-srv2-drupal` y `ex3-07-srv3-drupal` (`docker compose ps` por SSH), `ex3-08-volumen-nfs` (`df -h` o `mount` dentro del contenedor) y `ex3-09-web-por-balanceador` (web: `http://<ip-srv4>/`).
-
-**D5. Pruebas de tolerancia a fallos** (apartado 2.3), en una tabla con: n.º, prueba, pasos, resultado esperado, resultado obtenido y captura.
-
-| N.º | Prueba | Captura |
-|---|---|---|
-| HA1 | Con las dos instancias arriba, el balanceador reparte las peticiones (varias `curl -sI` muestran `X-Servidor` alternando) | `ex3-10-ha1-reparto` |
-| HA2 | Se para Drupal en `srv2` (`docker compose stop`) y el servicio sigue funcionando | `ex3-11-ha2-parada-srv2` y `ex3-12-ha2-web-sigue` (web) |
-| HA3 | El balanceador redistribuye el tráfico: todas las peticiones van a `srv3` (cabeceras y log del Nginx) | `ex3-13-ha3-redistribucion` |
-| HA4 | Los datos persisten: un comentario hecho con `srv2` parado (con su sentimiento y respuesta) se ve igual al volver a arrancar `srv2`, y un fichero subido se ve desde las dos instancias | `ex3-14-ha4-datos` y `ex3-15-ha4-web` (web) |
-
-Al acabar, vuelve a arrancar `srv2`.
-
-**D6. Diagrama y procedimiento** (apartados 2.1 y 2.2):
-- diagrama de arquitectura final en Mermaid (servidores, servicios, puertos, NFS y replicación);
-- procedimiento de despliegue paso a paso, en el orden real en que lo has hecho;
-- lista de los ficheros de configuración de todos los servicios (compose, Nginx, NFS) con su ruta en el repositorio.
-
-Commit y `git push origin docker`.
-
----
-
 ## Fase E · Documentación para la memoria y presentación (Ejercicio 4)
 
 **E1. Buenas prácticas del Dockerfile** (apartado 1.2): una tabla con tres columnas (práctica, cómo se aplica y por qué) para los seis puntos del enunciado.
 
-**E2. Arquitectura de despliegue** (apartado 3):
-- entorno de test: diagrama Mermaid (proxy → drupal → db / ollama) y descripción del flujo de una petición;
-- entorno de producción: resumen de la Fase D, remitiendo a su diagrama.
+**E2. Arquitectura de despliegue** (apartado 2): diagrama Mermaid del entorno de test (proxy → drupal → db / ollama) y descripción del flujo de una petición.
 
 **E3. Enlace a DockerHub** y el comando para reproducir el despliegue de test desde cero (apartado 1.3).
 
-**E4. Planificación** (apartado 4): una tabla con las tareas de la Parte 2 hechas por Oriol (tarea, fechas de inicio y fin, horas estimadas y responsable), sacada de las fechas de `estado/oriol.md`. Es para pasarla al Gantt y a la herramienta de seguimiento.
+**E4. Planificación** (apartado 3): una tabla con las tareas de la Parte 2 hechas por Oriol (tarea, fechas de inicio y fin, horas estimadas y responsable), sacada de las fechas de `estado/oriol.md`. Es para pasarla al Gantt y a la herramienta de seguimiento.
 
-**E5. Guion de tu parte del vídeo de la reunión con el cliente** (Ejercicio 4B, apartado 5): máximo 5 minutos, compartiendo tu pantalla. Explica la arquitectura de despliegue (test y producción) y enseña las pruebas de alta disponibilidad.
+**E5. Guion de tu parte del vídeo de la reunión con el cliente** (Ejercicio 4B, apartado 4): máximo 5 minutos, compartiendo tu pantalla. Explica la arquitectura de despliegue del entorno de test y enseña las pruebas funcionales.
 → ACCIÓN TUYA: grabar la reunión en Google Meet con Alex.
 
-**E6. Preparación de la defensa** (apartado 6): de 10 a 15 preguntas probables con respuestas cortas, sobre todas las partes del proyecto (también el plugin: léelo en `origin/plugin`).
+**E6. Preparación de la defensa** (apartado 5): de 10 a 15 preguntas probables con respuestas cortas, sobre todas las partes del proyecto (también el plugin: léelo en `origin/plugin`).
 
 **E7. Revisión final.**
 - Comprueba que cada captura citada existe y viceversa.

@@ -10,8 +10,8 @@ Este repositorio lo usan dos personas, Alex y Oriol, cada una con su propio Clau
 4. **El `Dockerfile` y los compose van sin comentarios.** Claude los explica en texto en la documentación (fragmento o captura del fichero y, debajo, una explicación corta), como en las prácticas de Apache.
 5. **Oriol no tiene que esperar al merge a `main`** para recibir el plugin: cuando Alex lo marque como listo, trae `origin/plugin` a la rama `docker` (ver `roles/ORIOL.md`, C1).
 6. **Imagen base del contrato: `drupal:11-apache`.**
-7. **Se hace el enunciado completo**, incluidos el Ejercicio 3 (alta disponibilidad) y el vídeo de la reunión con el cliente (Ejercicio 4B). Oriol se encarga del Ejercicio 3 (Fase D de `roles/ORIOL.md`) y Alex de las tareas del rol de Project Manager: memoria, planificación y documento de entrega (D5–D8 de `roles/ALEX.md`). Se quitan los pasos opcionales que el enunciado no pide.
-8. **Ficheros de despliegue en `despliegue/`**: `despliegue/test/docker-compose.yml` (entorno de test del Ejercicio 2) y `despliegue/produccion/` (Ejercicio 3, una carpeta por servidor).
+7. **Se hace el enunciado completo excepto el Ejercicio 3 (alta disponibilidad), que no hacemos.** Sí se hace el vídeo de la reunión con el cliente (Ejercicio 4B). Alex se encarga de las tareas del rol de Project Manager: memoria, planificación y documento de entrega (D5–D8 de `roles/ALEX.md`). Se quitan los pasos opcionales que el enunciado no pide.
+8. **Ficheros de despliegue en `despliegue/test/`**: `docker-compose.yml` del entorno de test del Ejercicio 2.
 9. **Capturas web con autoría:** `captura_pantalla.sh` muestra en pantalla una ventana con `usuario@hostname` y la fecha mientras captura.
 
 ## 1. Al empezar cada sesión (en este orden)
@@ -35,11 +35,9 @@ Práctica de 2º ASIX (RA3, AP04 parte 2). El cliente ficticio es el despacho de
 2. se genere una respuesta breve y adaptada a ese sentimiento, que se publique automáticamente como respuesta al comentario;
 3. el producto se entregue como imagen Docker propia y se despliegue en un entorno de test en ISARD.
 
-Además, el cliente quiere el producto desplegado en producción con alta disponibilidad (varios servidores en ISARD, balanceador y almacenamiento compartido).
-
 Reparto (somos dos, así que el rol de Project Manager lo asume Alex):
 - **Alex** (CMS Developer & QA + Project Manager): Ejercicio 1 (el módulo) y, del Ejercicio 4, la documentación del plugin y el anexo de código, la planificación, la ampliación de la memoria, el documento de entrega y su parte del vídeo con el cliente.
-- **Oriol** (SysAdmin & DevOps): Ejercicio 2 (imagen Docker, DockerHub y entorno de test), Ejercicio 3 (alta disponibilidad) y, del Ejercicio 4, la arquitectura de despliegue, las buenas prácticas del Dockerfile y su parte del vídeo con el cliente.
+- **Oriol** (SysAdmin & DevOps): Ejercicio 2 (imagen Docker, DockerHub y entorno de test) y, del Ejercicio 4, la arquitectura de despliegue, las buenas prácticas del Dockerfile y su parte del vídeo con el cliente.
 - Los dos: la presentación en clase (Ejercicio 4C). Cada uno tiene que poder responder sobre todas las partes.
 
 
@@ -48,14 +46,13 @@ Reparto (somos dos, así que el rol de Project Manager lo asume Alex):
 | Qué | Valor |
 |---|---|
 | Imagen base de Drupal | `drupal:11-apache` |
-| Usuario de DockerHub | `<RELLENAR>` (solo lo necesita Oriol, en la Fase C; pregúntalo cuando llegues allí) |
+| Usuario de DockerHub | `oriolcoll7` |
 | Nombre de la imagen | `<usuario de DockerHub>/cc-sentiment` |
 | Nombre del módulo | `cc_sentiment` |
 | Ruta del módulo en el repo | `modules/custom/cc_sentiment/` |
 | Ruta del módulo en el contenedor | `/opt/drupal/web/modules/custom/cc_sentiment/` |
 | Compose principal (desarrollo) | `docker-compose.yml`: `drupal`, `db`, `ollama` y `ollama-init` |
 | Compose de test (Ej. 2) | `despliegue/test/docker-compose.yml` (imagen propia, MariaDB, Ollama y proxy Nginx) |
-| Producción (Ej. 3) | `despliegue/produccion/`: `srv1` base de datos + NFS, `srv2` y `srv3` Drupal, `srv4` Ollama + balanceador + réplica |
 | Variables sensibles | `.env` (plantilla en `.env.example`) |
 | api_url por defecto | `http://ollama:11434/api/generate` |
 | Modelo | `qwen3:0.6b` |
@@ -112,8 +109,7 @@ Normas:
 Solo lo que Claude no puede hacer por sí mismo:
 
 - Iniciar sesión en DockerHub, en GitHub y en Drupal en el navegador.
-- Ejecutar los comandos con `sudo` (por ejemplo, `herramientas/preparar_maquina.sh` o la instalación del NFS).
-- Crear las máquinas de ISARD del Ejercicio 3 y dar acceso SSH a Claude (`ssh-copy-id`).
+- Ejecutar los comandos con `sudo` (por ejemplo, `herramientas/preparar_maquina.sh`).
 - Grabar los vídeos: la demostración del plugin (Ej. 1) y la reunión con el cliente en Google Meet (Ej. 4B). Claude prepara los guiones.
 - Pasar la planificación al Gantt y a la herramienta de seguimiento.
 - Añadir la ampliación a la memoria de la Parte 1 y entregar el documento en Google Classroom.

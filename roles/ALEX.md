@@ -222,15 +222,15 @@ Commit y `git push origin plugin`.
 → ACCIÓN TUYA: grabar la reunión en Google Meet con Oriol (cada uno comparte pantalla y presenta su parte).
 
 **D7. Preparación de la defensa** (Ejercicio 4C, apartado 5): de 10 a 15 preguntas probables con respuestas cortas, sobre todas las partes del proyecto (también la de Oriol: léela en `origin/docker`).
-- Ejemplos: por qué comentarios, por qué `qwen3:0.6b`, qué pasa si Ollama no responde, cómo se evita el bucle, qué hace cada buena práctica del Dockerfile, cómo funciona el balanceador.
+- Ejemplos: por qué comentarios, por qué `qwen3:0.6b`, qué pasa si Ollama no responde, cómo se evita el bucle, qué hace cada buena práctica del Dockerfile.
 
 **D8. Ampliación de la memoria y documento de entrega** (Ejercicio 4A y apartado «Lliurament» del enunciado). Cuando Oriol tenga su documentación hecha (`git fetch` y lee `origin/docker:docs/documentacion-oriol.md`):
 - `docs/memoria-ampliacion.md`: los apartados nuevos que pide el enunciado para la memoria de la Parte 1, juntando el contenido de los dos documentos:
   1. Documentación del plugin (descripción funcional, documentación técnica, guía de instalación y uso).
   2. Anexo de código fuente comentado (las tres funciones clave).
-  3. Arquitectura de despliegue: entorno de test, entorno de producción (alta disponibilidad) y buenas prácticas del Dockerfile.
+  3. Arquitectura de despliegue: entorno de test y buenas prácticas del Dockerfile.
   4. Actualización de la planificación (la tabla de D5).
-- `docs/entrega.md`: la respuesta al enunciado, siguiendo su mismo orden (cabecera con nombre y apellidos, grupo y fecha; después Ejercicios 1 a 4). En cada tarea, qué se ha hecho, las capturas y los problemas encontrados, sacado de los dos documentos. Incluye los enlaces al repositorio, a DockerHub y a los vídeos.
+- `docs/entrega.md`: la respuesta al enunciado, siguiendo su mismo orden (cabecera con nombre y apellidos, grupo y fecha; después Ejercicios 1, 2 y 4, indicando que el Ejercicio 3 no se ha hecho). En cada tarea, qué se ha hecho, las capturas y los problemas encontrados, sacado de los dos documentos. Incluye los enlaces al repositorio, a DockerHub y a los vídeos.
 - → ACCIÓN TUYA: añadir `docs/memoria-ampliacion.md` a la memoria de la Parte 1, copiar `docs/entrega.md` en la copia del documento del enunciado y entregarla en Google Classroom.
 
 **D9. Revisión final.**
