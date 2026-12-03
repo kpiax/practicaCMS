@@ -31,7 +31,7 @@ Módulo de Drupal (`cc_sentiment`) que analiza el sentimiento de los comentarios
 - `docker-compose.yml` es el único compose para levantar Drupal, MariaDB y Ollama (sustituye a `docker-compose.dev.yml` y `docker-compose.yml.env.md`). Las contraseñas van en `.env`, que Claude crea a partir de `.env.example` con contraseñas aleatorias.
 - Antes de levantarlo, el puerto 8080 tiene que estar libre: se para (sin borrarlo) lo que lo esté usando.
 - El `Dockerfile` y los compose van sin comentarios: se explican en texto en la documentación.
-- Se hace el enunciado completo excepto el Ejercicio 3 (alta disponibilidad), que no hacemos. Sí se hace el vídeo de la reunión con el cliente (los dos). Alex asume el rol de Project Manager (memoria, planificación y entrega).
+- Se hace el enunciado completo excepto el Ejercicio 3 (alta disponibilidad), que no hacemos. Tampoco se hace el vídeo de la reunión con el cliente (Ejercicio 4B). Alex asume el rol de Project Manager (memoria, planificación y entrega).
 - Ficheros de despliegue en `despliegue/test/`.
 - Las capturas web muestran `usuario@hostname` y la fecha.
 - Los dos Claude escriben y documentan igual (apartado 8 de `CLAUDE.md`); cada uno hace sus ejercicios y al final Alex junta todo en el documento de entrega.
