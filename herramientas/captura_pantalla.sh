@@ -45,6 +45,10 @@ if [[ -z "${DISPLAY:-}" ]] || ! command -v import >/dev/null 2>&1; then
   exit 1
 fi
 
+if [[ "${XDG_SESSION_TYPE:-}" == "wayland" ]]; then
+  echo "Sesión Wayland: deja el navegador delante de la terminal (no se puede traer al frente automáticamente)." >&2
+fi
+
 if [[ -n "$URL" ]]; then
   xdg-open "$URL" >/dev/null 2>&1 &
   sleep "$ESPERA"
@@ -66,6 +70,12 @@ if command -v xterm >/dev/null 2>&1; then
 fi
 
 import -window root "$PNG" 2>/dev/null
+# En Wayland, import no puede leer la pantalla: se pide la captura al portal
+# de escritorio de GNOME, que guarda una imagen real de toda la pantalla.
+if [[ ! -s "$PNG" ]]; then
+  rm -f "$PNG"
+  python3 "$(dirname "$0")/captura_portal.py" "$PNG" 20 2>/dev/null
+fi
 
 [[ -n "$ETIQ_PID" ]] && kill "$ETIQ_PID" 2>/dev/null
 
