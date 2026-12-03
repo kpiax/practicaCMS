@@ -1,0 +1,19 @@
+# Captura: ex1-04-estructura-modulo-b
+# Fecha:   2026-12-03 09:33:33
+isard@alexcapitan:~/practicaCMS$ tree modules/custom/cc_sentiment
+modules/custom/cc_sentiment
+├── cc_sentiment.info.yml
+├── cc_sentiment.install
+├── cc_sentiment.links.menu.yml
+├── cc_sentiment.module
+├── cc_sentiment.routing.yml
+├── config
+│   ├── install
+│   │   └── cc_sentiment.settings.yml
+│   └── schema
+│       └── cc_sentiment.schema.yml
+└── src
+    └── Form
+        └── SettingsForm.php
+
+6 directories, 8 files

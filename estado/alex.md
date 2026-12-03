@@ -38,10 +38,9 @@ Formato de cada paso terminado: `- [x] A3 · Levantar el entorno · 2026-12-03`
 
 ## Punto de reanudación (si la máquina se apaga)
 <!-- Claude actualiza esta sección en cada commit. Al volver, continuar desde aquí. -->
-- **Última actualización:** 2026-12-03 · Plugin simplificado (todo en `cc_sentiment.module`, sin servicios ni State API) y prompts nuevos: 5/5 sentimientos en la prueba (cid 52–60, registros 17–21), error ok (cid 62, registro 22). **Falta actualizar la documentación (1.4–1.8, apartado 2 y anexo) y repetir las capturas ex1-04 y ex1-10 con sufijo -b.**
-- **Hecho:** Fase A; B1–B4 y C1–C4 marcados. Capturas de terminal hechas: ex1-01..06, ex1-08, ex1-10 (usar `ex1-10-registro-completo-b`, la primera se partía). Documentación 1.1 y 1.3–1.8 escrita (marcadores `<!-- PENDIENTE captura web -->` donde faltan figuras 8, 9, 11 y 12). Prueba C5 en el nodo 2: cid 21 alegria, 23 enuig, 25 neutralitat (ok); cid 27 error (C4).
-- **Pruebas de prompts (para documentar en 1.5 y 1.8):** prompt original del rol → casi siempre `neutralitat` (1/5). Con `think: true` 3–4/5 pero 6–15 s. Con criterios + ejemplos + `format` (enum) + temperatura 0 → 5/7 estable, ~2–3 s. Quitar «si no és clar, respon neutralitat» fue clave. `malestar` nunca se detecta (sale `neutralitat`): limitación de qwen3:0.6b. Prompt de respuesta original copiaba palabras de las instrucciones («M'empàtic…»); con ejemplos de respuesta queda bien.
-- **Siguiente:** capturas web (ex1-07 → Fig. 8 en 1.4; ex1-09 → Fig. 9 en 1.7; ex1-11 → Fig. 11; ex1-12 → Fig. 12), luego marcar B5 y C5. Sin sesión de Drupal, seguir con D7 (preguntas de la defensa, apartado 5; leer `git show origin/docker:docs/documentacion-oriol.md`). D5, D6 y D8 dependen del avance de Oriol.
+- **Última actualización:** 2026-12-03 · Plugin simplificado y reinstalado (tabla nueva, 22 comentarios de prueba antiguos borrados con permiso). Pruebas nuevas en el nodo 2: cid 63 alegria, 65 enuig, 67 malestar, 69 neutralitat, 71 sorpresa (ok); cid 73 error. Documentación 1.3–2.4 reescrita; capturas de terminal repetidas (ex1-04-b, 05-b, 06-b, 08-b, 10-c). Contraseña de admin cambiada (se la he dado a Alex; no está en el repo).
+- **Hecho:** Fase A; B1–B4 y C1–C4. Capturas de terminal válidas: ex1-01..03, ex1-04-b, ex1-05-b, ex1-06-b, ex1-08-b, ex1-10-c.
+- **Siguiente:** capturas web (ex1-07 → Fig. 8 en 1.4; ex1-09 → Fig. 9 en 1.7; ex1-11 → Fig. 11; ex1-12 → Fig. 12), luego marcar B5 y C5. Después D7 (defensa), D5, D6 y D8 (sin Ejercicio 3).
 - **Pendiente de la persona:** `git push origin plugin` (falta credencial de GitHub); iniciar sesión en Drupal (http://localhost:8080/user/login, usuario `admin`).
 - **Entorno:** contenedores `cc-*` con `restart: unless-stopped` (vuelven solos). Drush está instalado dentro de `cc-drupal`: se mantiene al reiniciar, se pierde solo si se recrea el contenedor.
 
@@ -56,10 +55,13 @@ Sí (2026-12-02). El código está terminado; solo faltan capturas web de docume
 - **Drush** tiene que estar en la imagen (`composer require drush/drush`): la imagen oficial no lo trae.
 - **Drupal 11.4 y el perfil `standard`:** ya no crea el tipo `article` ni activa `comment`. Después de `drush site:install standard` hay que ejecutar `drush recipe core/recipes/article_comment`, y después `drush en cc_sentiment -y` (al arrancar, en el entrypoint).
 - **Permisos de comentarios** del rol *authenticated*: `access comments`, `post comments` y `skip comment approval` (`drush role:perm:add authenticated 'access comments,post comments,skip comment approval'`). Para *anonymous*, `access comments`.
-- **Tiempo de respuesta:** el proceso es síncrono (2–11 s por comentario en CPU). Si hay un proxy delante (Nginx/HAProxy), su timeout tiene que ser mayor de 90 s.
+- **Versión simplificada (2026-12-03):** el módulo ya no tiene `services.yml` ni clases en `src/` salvo el formulario. Integra la última versión de `origin/plugin`.
+- **Tiempo de respuesta:** el proceso es síncrono (4–9 s por comentario en CPU). Si hay un proxy delante (Nginx/HAProxy), su timeout tiene que ser mayor de 90 s.
 - **Prueba rápida:** crear un comentario en un artículo y mirar `SELECT sentiment, response, status FROM cc_sentiment_log`: tiene que salir `ok`.
 
 ## Peticiones para Oriol
 <!-- Formato: - [ ] fecha · qué hace falta y por qué -->
+- [ ] 2026-12-03 · He simplificado el plugin (todo en `cc_sentiment.module`) y cambiado los prompts por defecto. Si ya habías traído `origin/plugin`, vuelve a hacer `git merge origin/plugin` antes de construir la imagen 1.0.0.
+- [ ] 2026-12-03 · El enunciado pide «Dockerfile comentat per un humà» y «docker-compose.yml documentat per un humà». Ahora van sin comentarios (`CLAUDE.md`, punto 0.4). Propongo añadir comentarios breves en los ficheros además de la explicación del documento; decididlo entre los dos.
 - [ ] 2026-12-02 · Drupal 11.4: el perfil `standard` ya no crea `article` ni activa `comment`. En la imagen/arranque hay que aplicar `drush recipe core/recipes/article_comment` tras `site:install` (o hacerlo en el entrypoint) y dar a *authenticated* `access comments`, `post comments` y `skip comment approval`.
 - [ ] 2026-12-02 · La imagen oficial no trae Drush: tiene que ir instalado en la imagen propia (`composer require drush/drush`).
