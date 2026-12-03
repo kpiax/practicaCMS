@@ -1,0 +1,17 @@
+# Captura: ex2-02-dockerignore-b
+# Fecha:   2026-12-03 15:09:43
+isard@ubuntu:~/Escritorio/practicaCMS$ cat .dockerignore
+.git
+.gitignore
+.rol
+docs/
+estado/
+roles/
+herramientas/
+!herramientas/configurar_comentarios.php
+despliegue/
+.claude/
+*.md
+.env*
+docker-compose*.yml
+themes/

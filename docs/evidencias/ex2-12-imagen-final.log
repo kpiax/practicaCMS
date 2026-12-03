@@ -1,0 +1,8 @@
+# Captura: ex2-12-imagen-final
+# Fecha:   2026-12-03 15:09:47
+isard@ubuntu:~/Escritorio/practicaCMS$ docker images oriolcoll7/cc-sentiment
+WARNING: This output is designed for human readability. For machine-readable output, please use --format.
+IMAGE                            ID             DISK USAGE   CONTENT SIZE   EXTRA
+oriolcoll7/cc-sentiment:0.1.0    90e31baef461       1.12GB          238MB        
+oriolcoll7/cc-sentiment:1.0.0    5c3763eb71eb       1.12GB          238MB        
+oriolcoll7/cc-sentiment:latest   5c3763eb71eb       1.12GB          238MB        

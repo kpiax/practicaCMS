@@ -5,6 +5,7 @@ docs/
 estado/
 roles/
 herramientas/
+!herramientas/configurar_comentarios.php
 despliegue/
 .claude/
 *.md

@@ -1,0 +1,32 @@
+# Captura: ex2-11-build-final
+# Fecha:   2026-12-03 15:09:45
+isard@ubuntu:~/Escritorio/practicaCMS$ docker build -t oriolcoll7/cc-sentiment:1.0.0 -t oriolcoll7/cc-sentiment:latest . | tail -n 25
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+ ---> caf9804251b3
+Step 7/13 : COPY --chown=root:root docker/entrypoint.sh /usr/local/bin/cc-entrypoint.sh
+ ---> Using cache
+ ---> 2a8096c8a9fb
+Step 8/13 : COPY --chown=root:root herramientas/configurar_comentarios.php /opt/drupal/configurar_comentarios.php
+ ---> Using cache
+ ---> d822c193cda3
+Step 9/13 : COPY --chown=www-data:www-data modules/custom/cc_sentiment /opt/drupal/web/modules/custom/cc_sentiment
+ ---> Using cache
+ ---> a28fc73acdbb
+Step 10/13 : USER www-data
+ ---> Using cache
+ ---> 001be810f9d4
+Step 11/13 : EXPOSE 8080
+ ---> Using cache
+ ---> 9a59e0094e2f
+Step 12/13 : ENTRYPOINT ["cc-entrypoint.sh"]
+ ---> Using cache
+ ---> 1192826b6f99
+Step 13/13 : CMD ["apache2-foreground"]
+ ---> Using cache
+ ---> 5c3763eb71eb
+Successfully built 5c3763eb71eb
+Successfully tagged oriolcoll7/cc-sentiment:1.0.0
+Successfully tagged oriolcoll7/cc-sentiment:latest

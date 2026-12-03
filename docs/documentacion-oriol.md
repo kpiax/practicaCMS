@@ -26,7 +26,7 @@ Antes de empezar hemos comprobado que la máquina de ISARD tiene `docker` con el
 
 #### El Dockerfile
 
-![Figura 1. Contenido del Dockerfile](capturas/ex2-01-dockerfile-b.png)
+![Figura 1. Contenido del Dockerfile](capturas/ex2-01-dockerfile-c.png)
 *Figura 1. Contenido del Dockerfile.*
 
 Explicación línea a línea:
@@ -82,6 +82,11 @@ COPY --chown=root:root docker/entrypoint.sh /usr/local/bin/cc-entrypoint.sh
 Copiamos nuestro `settings.php` y el script de arranque. Los dos son de root: `www-data` puede leerlos y ejecutarlos, pero no modificarlos.
 
 ```dockerfile
+COPY --chown=root:root herramientas/configurar_comentarios.php /opt/drupal/configurar_comentarios.php
+```
+Copiamos el script de Alex que deja los comentarios de los artículos listos para usarse desde la web: cuadro de texto sin editor, formulario en una página propia, textos en catalán y permisos. El `entrypoint` lo ejecuta en cada arranque.
+
+```dockerfile
 COPY --chown=www-data:www-data modules/custom/cc_sentiment /opt/drupal/web/modules/custom/cc_sentiment
 ```
 Copiamos el módulo `cc_sentiment` en su carpeta de Drupal. Así queda preinstalado en la imagen. Va al final porque es lo que más cambia: si lo modificamos, Docker reutiliza todas las capas anteriores y la reconstrucción tarda pocos segundos.
@@ -120,17 +125,18 @@ Cada vez que arranca el contenedor, el script hace lo siguiente:
 1. Comprueba que existen las variables obligatorias. Si falta alguna, se para con un mensaje claro.
 2. Espera a que MariaDB responda (hasta 2 minutos) y cuenta las tablas de la base de datos.
 3. Si la base de datos está vacía, instala Drupal con `drush site:install standard`. Los datos del administrador salen de las variables `DRUPAL_ADMIN_*`. Si ya hay tablas, **no reinstala nunca**, para no perder datos.
+   La instalación se hace en catalán (`--locale=ca`, o el idioma de la variable `DRUPAL_LOCALE`), porque los textos que ven los clientes del despacho van en catalán.
    Después de instalar aplica la *recipe* `core/recipes/article_comment`, que crea el tipo de contenido «Article» con comentarios. Desde Drupal 11.4 el perfil `standard` ya no lo crea, y el módulo trabaja con los comentarios de los artículos.
-4. Activa el módulo con `drush en cc_sentiment -y`.
+4. Activa el módulo con `drush en cc_sentiment -y` y ejecuta `drush php:script /opt/drupal/configurar_comentarios.php`. El script se puede repetir sin problema, así que lo ejecutamos en cada arranque.
 5. Si existen `OLLAMA_API_URL` u `OLLAMA_MODEL`, guarda su valor en `cc_sentiment.settings` con `drush cset`.
 6. Vacía la caché de Drupal y arranca Apache con `exec`. Así Apache pasa a ser el proceso principal del contenedor y recibe directamente las señales de parada.
 
 #### `.dockerignore`
 
-![Figura 2. Contenido del .dockerignore](capturas/ex2-02-dockerignore.png)
+![Figura 2. Contenido del .dockerignore](capturas/ex2-02-dockerignore-b.png)
 *Figura 2. Contenido del .dockerignore.*
 
-Excluimos todo lo que la imagen no necesita: el repositorio git, la documentación, los ficheros de estado y de roles, las herramientas de captura, los ficheros de despliegue, los compose, los temas y, sobre todo, los `.env` con contraseñas. Así el contexto de construcción es más pequeño y nunca entra en la imagen nada sensible.
+Excluimos todo lo que la imagen no necesita: el repositorio git, la documentación, los ficheros de estado y de roles, las herramientas de captura, los ficheros de despliegue, los compose, los temas y, sobre todo, los `.env` con contraseñas. La línea `!herramientas/configurar_comentarios.php` es una excepción: de toda la carpeta `herramientas/`, solo ese script entra en la imagen. Así el contexto de construcción es más pequeño y nunca entra en la imagen nada sensible.
 
 #### Construcción con el módulo provisional
 
@@ -177,7 +183,19 @@ Antes de seguir, hemos probado la imagen con una MariaDB temporal. Ha instalado 
 
 ### 1.3 Construcción y publicación en DockerHub
 
-<!-- PENDIENTE: C2 (build 1.0.0, push y capturas ex2-11 a ex2-13) -->
+Con el plugin de Alex ya integrado, hemos construido la versión final de la imagen con dos etiquetas: `1.0.0`, que no cambia nunca, y `latest`, que apunta siempre a la última versión.
+
+```bash
+docker build -t oriolcoll7/cc-sentiment:1.0.0 -t oriolcoll7/cc-sentiment:latest .
+```
+
+![Figura 11. Construcción de la imagen 1.0.0](capturas/ex2-11-build-final.png)
+*Figura 11. Últimos pasos de la construcción de la imagen 1.0.0, con las etiquetas `1.0.0` y `latest`.*
+
+![Figura 12. Imágenes cc-sentiment en la máquina](capturas/ex2-12-imagen-final.png)
+*Figura 12. Las etiquetas `1.0.0` y `latest` apuntan a la misma imagen (mismo ID). La `0.1.0` es la versión con el módulo provisional.*
+
+<!-- PENDIENTE: push a DockerHub (ex2-13) y página del repositorio (ex2-14) -->
 
 **Repositorio en DockerHub:** https://hub.docker.com/r/oriolcoll7/cc-sentiment (etiquetas `1.0.0` y `latest`).
 
@@ -361,8 +379,6 @@ En la web de administración (Ampliar, `/admin/modules`) el módulo también apa
 
 ### 1.6 Problemas encontrados y soluciones
 
-<!-- Se completará con los problemas de la Fase C (integración del plugin y pruebas) -->
-
 | Problema | Causa | Solución |
 |---|---|---|
 | La construcción falla con «the --chmod option requires BuildKit». | El Docker de ISARD usa el constructor clásico, que no acepta `COPY --chmod`. | Quitamos `--chmod` y guardamos los permisos en el repositorio (`entrypoint.sh` con 755), porque `COPY` los conserva. |
@@ -371,6 +387,7 @@ En la web de administración (Ampliar, `/admin/modules`) el módulo también apa
 | Compose podía interpretar los `$` de `DRUPAL_TRUSTED_HOSTS` como variables. | En `.env`, Compose sustituye las variables de los valores que no van entre comillas. | Ponemos el valor entre comillas simples, que Compose lee de forma literal. |
 | No podíamos entrar como `admin` en el Drupal de test. | La contraseña es aleatoria y está solo en `.env`, así que la escribimos mal. | Entramos con un enlace de un solo uso (`drush user:login`) y cambiamos la contraseña desde la web. |
 | Los artículos de prueba daban error 500 y no se podía comentar. | En Drupal 11.4 el perfil `standard` ya no crea ningún tipo de contenido: no existían ni «Article» ni los comentarios. | Hemos aplicado la *recipe* `core/recipes/article_comment` en el entorno de test y la hemos añadido al `entrypoint.sh`, para que cada instalación nueva de la imagen la aplique sola. Lo hemos comprobado con una instalación desde cero. |
+| Con la imagen 1.0.0, el Drupal de test no podía ejecutar el script de comentarios de Alex. | Lo habíamos instalado en inglés, y el script necesita el idioma catalán (traduce textos del frontal). | Añadimos `--locale=ca` a la instalación del `entrypoint`. Lo probamos primero en un entorno temporal desde cero y después reinstalamos el entorno de test: solo borramos los volúmenes de la base de datos y de los ficheros, y mantuvimos el del modelo de IA. |
 | En la página de módulos no se veía `cc_sentiment`. | La página es muy larga y empieza por el bloque «Core». | Repetimos la captura con un ancla (`#edit-modules-coll-capitn`) que abre la página en el paquete del módulo. |
 
 ---
@@ -457,13 +474,11 @@ Reunión en Google Meet con el cliente (Coll & Capitán Advocats). Mi parte dura
 | 4:45–5:00 | «Con esto, el producto está listo para pasar a producción. ¿Tenéis alguna pregunta?» | — |
 
 Preguntas que puede hacer el cliente y respuestas cortas:
-- **¿Qué pasa si se cae la IA?** El comentario se publica igualmente; solo falta la respuesta automática. <!-- confirmar con el comportamiento real del plugin -->
+- **¿Qué pasa si se cae la IA?** El comentario se publica igualmente; solo falta la respuesta automática. Queda apuntado como `error` en el registro, para poder revisarlo.
 - **¿Dónde están nuestros datos?** En la base de datos del servidor, dentro de un volumen de Docker. No salen a ningún servicio externo.
 - **¿Cómo se actualiza?** Publicamos una nueva versión de la imagen y en el servidor solo hay que cambiar `VERSION` en `.env` y ejecutar `docker compose up -d`. Los datos se conservan.
 
 ## 5. Preparación de la defensa
-
-<!-- Borrador: añadir y revisar las preguntas del plugin cuando Alex lo tenga listo -->
 
 **Imagen Docker**
 
@@ -484,7 +499,9 @@ Preguntas que puede hacer el cliente y respuestas cortas:
 12. **¿Qué datos se pierden si borro los contenedores?** Ninguno. La base de datos, los ficheros subidos y el modelo de IA están en volúmenes con nombre. Solo se perderían con `docker compose down -v`.
 13. **¿Por qué `qwen3:0.6b`?** Es un modelo muy pequeño (522 MB) que funciona sin tarjeta gráfica en las máquinas de ISARD y responde en pocos segundos. Para clasificar el sentimiento y escribir una respuesta corta es suficiente.
 
-**Plugin** (repasar con Alex cuando esté terminado)
+**Plugin**
 
-14. **¿Cómo se evita que el módulo responda a sus propias respuestas (bucle)?** <!-- PENDIENTE: según la implementación de Alex -->
-15. **¿Qué pasa si Ollama no responde?** <!-- PENDIENTE: según la implementación de Alex -->
+14. **¿Cómo se evita que el módulo responda a sus propias respuestas (bucle)?** En `hook_comment_insert`, si el autor del comentario es `assistent_cc`, el módulo no hace nada.
+15. **¿Qué pasa si Ollama no responde?** El comentario del cliente se queda publicado igualmente. El módulo espera como máximo 90 segundos, marca el registro de `cc_sentiment_log` con el estado `error` y lo apunta en el registro de Drupal. Por eso el `proxy_read_timeout` de Nginx es de 300 s, más que el tiempo de espera del módulo.
+16. **¿Cómo os aseguráis de que la IA devuelve un sentimiento válido?** El módulo pide a Ollama una salida en JSON con la lista de sentimientos como únicos valores posibles (campo `format`), con temperatura 0. Si aun así llega una etiqueta desconocida, usa `neutralitat`.
+17. **¿Qué hace el script `configurar_comentarios.php` y por qué no está en el módulo?** Son ajustes del sitio, no del módulo: comentarios sin editor, formulario en una página propia, textos en catalán y permisos. El `entrypoint` lo ejecuta en cada arranque, y como se puede repetir sin problema, no estropea nada.

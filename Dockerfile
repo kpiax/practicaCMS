@@ -23,6 +23,7 @@ RUN apt-get update \
 
 COPY --chown=root:root docker/settings.php web/sites/default/settings.php
 COPY --chown=root:root docker/entrypoint.sh /usr/local/bin/cc-entrypoint.sh
+COPY --chown=root:root herramientas/configurar_comentarios.php /opt/drupal/configurar_comentarios.php
 COPY --chown=www-data:www-data modules/custom/cc_sentiment /opt/drupal/web/modules/custom/cc_sentiment
 
 USER www-data
