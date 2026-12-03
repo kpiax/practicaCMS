@@ -1,0 +1,221 @@
+# Captura: ex2-13-push-dockerhub
+# Fecha:   2026-12-03 15:55:35
+isard@ubuntu:~/Escritorio/practicaCMS$ docker push oriolcoll7/cc-sentiment:latest
+The push refers to repository [docker.io/oriolcoll7/cc-sentiment]
+8b502efc6cee: Waiting
+a76f5b540f4a: Waiting
+526a0ec23cf8: Waiting
+760a0d89a25d: Waiting
+acf1624283e0: Waiting
+a2e75a61193a: Waiting
+ad57307092cd: Waiting
+12243196ae86: Waiting
+c3452f368159: Waiting
+2f6baf41d1c1: Waiting
+5fde3af9736a: Waiting
+4f4fb700ef54: Waiting
+ffd46545431e: Waiting
+46c33655c0dd: Waiting
+40748add9f4f: Waiting
+dfbdaed166ed: Waiting
+4cb1f76ed9d0: Waiting
+ca9d01e1171c: Waiting
+2365706ac989: Waiting
+2450a129cd6a: Waiting
+bacbed2e41fe: Waiting
+eee08e5a27b4: Waiting
+62f2ad95ac54: Waiting
+805d78e5b4f5: Waiting
+b85d4784f871: Waiting
+ad57307092cd: Waiting
+12243196ae86: Waiting
+c3452f368159: Waiting
+2f6baf41d1c1: Waiting
+5fde3af9736a: Waiting
+4f4fb700ef54: Waiting
+ffd46545431e: Waiting
+46c33655c0dd: Waiting
+40748add9f4f: Waiting
+dfbdaed166ed: Waiting
+4cb1f76ed9d0: Waiting
+ca9d01e1171c: Waiting
+2365706ac989: Waiting
+2450a129cd6a: Waiting
+bacbed2e41fe: Waiting
+eee08e5a27b4: Waiting
+62f2ad95ac54: Waiting
+805d78e5b4f5: Waiting
+b85d4784f871: Waiting
+8b502efc6cee: Waiting
+a76f5b540f4a: Waiting
+526a0ec23cf8: Waiting
+760a0d89a25d: Waiting
+acf1624283e0: Waiting
+a2e75a61193a: Waiting
+8b502efc6cee: Waiting
+a76f5b540f4a: Waiting
+526a0ec23cf8: Waiting
+760a0d89a25d: Waiting
+acf1624283e0: Waiting
+a2e75a61193a: Waiting
+ad57307092cd: Waiting
+12243196ae86: Waiting
+c3452f368159: Waiting
+2f6baf41d1c1: Waiting
+5fde3af9736a: Waiting
+4f4fb700ef54: Waiting
+ffd46545431e: Waiting
+46c33655c0dd: Waiting
+40748add9f4f: Waiting
+dfbdaed166ed: Waiting
+4cb1f76ed9d0: Waiting
+ca9d01e1171c: Waiting
+2365706ac989: Waiting
+2450a129cd6a: Waiting
+bacbed2e41fe: Waiting
+eee08e5a27b4: Waiting
+62f2ad95ac54: Waiting
+805d78e5b4f5: Waiting
+b85d4784f871: Waiting
+acf1624283e0: Waiting
+a2e75a61193a: Waiting
+ad57307092cd: Waiting
+12243196ae86: Waiting
+c3452f368159: Waiting
+2f6baf41d1c1: Waiting
+5fde3af9736a: Waiting
+4f4fb700ef54: Waiting
+ffd46545431e: Waiting
+46c33655c0dd: Waiting
+40748add9f4f: Waiting
+dfbdaed166ed: Waiting
+4cb1f76ed9d0: Waiting
+ca9d01e1171c: Waiting
+2365706ac989: Waiting
+2450a129cd6a: Waiting
+bacbed2e41fe: Waiting
+eee08e5a27b4: Waiting
+62f2ad95ac54: Waiting
+805d78e5b4f5: Waiting
+b85d4784f871: Waiting
+8b502efc6cee: Waiting
+a76f5b540f4a: Waiting
+526a0ec23cf8: Waiting
+760a0d89a25d: Waiting
+46c33655c0dd: Waiting
+40748add9f4f: Waiting
+dfbdaed166ed: Waiting
+4cb1f76ed9d0: Waiting
+ca9d01e1171c: Waiting
+2365706ac989: Waiting
+2450a129cd6a: Waiting
+bacbed2e41fe: Waiting
+eee08e5a27b4: Waiting
+62f2ad95ac54: Waiting
+805d78e5b4f5: Waiting
+b85d4784f871: Waiting
+8b502efc6cee: Waiting
+a76f5b540f4a: Waiting
+526a0ec23cf8: Waiting
+760a0d89a25d: Waiting
+acf1624283e0: Waiting
+a2e75a61193a: Waiting
+ad57307092cd: Waiting
+12243196ae86: Waiting
+c3452f368159: Waiting
+2f6baf41d1c1: Waiting
+5fde3af9736a: Waiting
+4f4fb700ef54: Waiting
+ffd46545431e: Waiting
+ffd46545431e: Waiting
+46c33655c0dd: Waiting
+40748add9f4f: Layer already exists
+dfbdaed166ed: Waiting
+4cb1f76ed9d0: Waiting
+ca9d01e1171c: Waiting
+2365706ac989: Waiting
+2450a129cd6a: Waiting
+bacbed2e41fe: Waiting
+eee08e5a27b4: Waiting
+62f2ad95ac54: Waiting
+805d78e5b4f5: Waiting
+b85d4784f871: Waiting
+8b502efc6cee: Waiting
+a76f5b540f4a: Layer already exists
+526a0ec23cf8: Waiting
+760a0d89a25d: Waiting
+acf1624283e0: Waiting
+a2e75a61193a: Waiting
+ad57307092cd: Waiting
+12243196ae86: Waiting
+c3452f368159: Waiting
+2f6baf41d1c1: Waiting
+5fde3af9736a: Waiting
+4f4fb700ef54: Waiting
+760a0d89a25d: Layer already exists
+acf1624283e0: Waiting
+a2e75a61193a: Waiting
+ad57307092cd: Waiting
+12243196ae86: Waiting
+c3452f368159: Waiting
+2f6baf41d1c1: Waiting
+5fde3af9736a: Waiting
+4f4fb700ef54: Waiting
+ffd46545431e: Waiting
+46c33655c0dd: Waiting
+dfbdaed166ed: Waiting
+4cb1f76ed9d0: Waiting
+ca9d01e1171c: Waiting
+2365706ac989: Waiting
+2450a129cd6a: Waiting
+bacbed2e41fe: Waiting
+eee08e5a27b4: Waiting
+62f2ad95ac54: Waiting
+805d78e5b4f5: Waiting
+b85d4784f871: Waiting
+8b502efc6cee: Waiting
+526a0ec23cf8: Waiting
+acf1624283e0: Waiting
+a2e75a61193a: Waiting
+ad57307092cd: Waiting
+12243196ae86: Waiting
+c3452f368159: Waiting
+2f6baf41d1c1: Waiting
+5fde3af9736a: Waiting
+4f4fb700ef54: Waiting
+ffd46545431e: Waiting
+46c33655c0dd: Waiting
+dfbdaed166ed: Layer already exists
+4cb1f76ed9d0: Waiting
+ca9d01e1171c: Waiting
+2365706ac989: Waiting
+2450a129cd6a: Waiting
+bacbed2e41fe: Waiting
+eee08e5a27b4: Waiting
+62f2ad95ac54: Waiting
+805d78e5b4f5: Waiting
+b85d4784f871: Waiting
+8b502efc6cee: Waiting
+526a0ec23cf8: Waiting
+5fde3af9736a: Layer already exists
+4f4fb700ef54: Layer already exists
+ffd46545431e: Layer already exists
+46c33655c0dd: Layer already exists
+4cb1f76ed9d0: Layer already exists
+ca9d01e1171c: Layer already exists
+2365706ac989: Layer already exists
+2450a129cd6a: Layer already exists
+bacbed2e41fe: Layer already exists
+eee08e5a27b4: Layer already exists
+62f2ad95ac54: Layer already exists
+805d78e5b4f5: Layer already exists
+b85d4784f871: Layer already exists
+8b502efc6cee: Layer already exists
+526a0ec23cf8: Layer already exists
+acf1624283e0: Layer already exists
+a2e75a61193a: Layer already exists
+ad57307092cd: Layer already exists
+12243196ae86: Layer already exists
+c3452f368159: Layer already exists
+2f6baf41d1c1: Layer already exists
+latest: digest: sha256:5c3763eb71ebfe681965840b6d528a341c35469ffdb4a612a18f457cec47b653 size: 5734

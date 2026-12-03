@@ -1,0 +1,12 @@
+# Captura: ex2-20-redespliegue-b
+# Fecha:   2026-12-03 16:08:50
+isard@ubuntu:~/Escritorio/practicaCMS/despliegue/test$ docker compose logs drupal | grep -E '\[cc-sentiment\]|\[success\]|Comentaris'
+drupal-1  | [cc-sentiment] Esperando a la base de datos en db...
+drupal-1  | [cc-sentiment] Base de datos vacía: instalando Drupal
+drupal-1  |  [success] Installation complete. (Admin)
+drupal-1  | [cc-sentiment] Creando el tipo de contenido article con comentarios
+drupal-1  | [cc-sentiment] Activando el módulo cc_sentiment
+drupal-1  |  [success] Module cc_sentiment has been installed.
+drupal-1  | [cc-sentiment] Configurando los comentarios de los artículos
+drupal-1  | Comentaris configurats.
+drupal-1  |  [success] Cache rebuild complete.

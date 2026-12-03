@@ -1,0 +1,11 @@
+# Captura: ex2-13-push-dockerhub-b
+# Fecha:   2026-12-03 15:55:44
+isard@ubuntu:~/Escritorio/practicaCMS$ docker push oriolcoll7/cc-sentiment:latest | tail -n 8
+ffd46545431e: Layer already exists
+eee08e5a27b4: Layer already exists
+40748add9f4f: Layer already exists
+dfbdaed166ed: Layer already exists
+a76f5b540f4a: Layer already exists
+46c33655c0dd: Layer already exists
+62f2ad95ac54: Layer already exists
+latest: digest: sha256:5c3763eb71ebfe681965840b6d528a341c35469ffdb4a612a18f457cec47b653 size: 5734

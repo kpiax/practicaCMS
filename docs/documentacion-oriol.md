@@ -189,13 +189,24 @@ Con el plugin de Alex ya integrado, hemos construido la versión final de la ima
 docker build -t oriolcoll7/cc-sentiment:1.0.0 -t oriolcoll7/cc-sentiment:latest .
 ```
 
-![Figura 11. Construcción de la imagen 1.0.0](capturas/ex2-11-build-final.png)
-*Figura 11. Últimos pasos de la construcción de la imagen 1.0.0, con las etiquetas `1.0.0` y `latest`.*
+![Figura 6. Construcción de la imagen 1.0.0](capturas/ex2-11-build-final.png)
+*Figura 6. Últimos pasos de la construcción de la imagen 1.0.0, con las etiquetas `1.0.0` y `latest`.*
 
-![Figura 12. Imágenes cc-sentiment en la máquina](capturas/ex2-12-imagen-final.png)
-*Figura 12. Las etiquetas `1.0.0` y `latest` apuntan a la misma imagen (mismo ID). La `0.1.0` es la versión con el módulo provisional.*
+![Figura 7. Imágenes cc-sentiment en la máquina](capturas/ex2-12-imagen-final.png)
+*Figura 7. Las etiquetas `1.0.0` y `latest` apuntan a la misma imagen (mismo ID). La `0.1.0` es la versión con el módulo provisional.*
 
-<!-- PENDIENTE: push a DockerHub (ex2-13) y página del repositorio (ex2-14) -->
+Hemos iniciado sesión en DockerHub con `docker login` y hemos subido las dos etiquetas con `docker push`. Como apuntan a la misma imagen, al subir `latest` todas las capas ya existen y no se vuelven a enviar.
+
+```bash
+docker push oriolcoll7/cc-sentiment:1.0.0
+docker push oriolcoll7/cc-sentiment:latest
+```
+
+![Figura 8. Subida de la etiqueta latest a DockerHub](capturas/ex2-13-push-dockerhub-b.png)
+*Figura 8. Subida de la etiqueta `latest` a DockerHub: las capas ya existían porque acababan de subirse con la `1.0.0`.*
+
+![Figura 9. Repositorio oriolcoll7/cc-sentiment en DockerHub](capturas/ex2-14-dockerhub-web.png)
+*Figura 9. Repositorio `oriolcoll7/cc-sentiment` en DockerHub con las etiquetas `latest` y `1.0.0` (mismo *digest*).*
 
 **Repositorio en DockerHub:** https://hub.docker.com/r/oriolcoll7/cc-sentiment (etiquetas `1.0.0` y `latest`).
 
@@ -355,27 +366,65 @@ docker compose up -d
 
 El orden de arranque lo controlan los `depends_on` con `service_healthy`: primero `db` y `ollama`, después `drupal` (que instala Drupal y activa el módulo) y al final `proxy`.
 
-![Figura 6. Servicios del entorno de test en marcha](capturas/ex2-06-compose-up.png)
-*Figura 6. Servicios del entorno de test en marcha. Solo el proxy publica un puerto (0.0.0.0:80). Los puertos de `drupal`, `db` y `ollama` solo se ven dentro de la red de Docker.*
+![Figura 10. Servicios del entorno de test en marcha](capturas/ex2-06-compose-up.png)
+*Figura 10. Servicios del entorno de test en marcha. Solo el proxy publica un puerto (0.0.0.0:80). Los puertos de `drupal`, `db` y `ollama` solo se ven dentro de la red de Docker.*
 
 En la figura 6, `drupal` muestra `80/tcp, 8080/tcp`. El 80 viene declarado en la imagen base, pero Apache ya no escucha en él, y ninguno de los dos está publicado.
 
-![Figura 7. Modelo qwen3:0.6b descargado en Ollama](capturas/ex2-07-modelo-descargado.png)
-*Figura 7. Modelo qwen3:0.6b descargado en Ollama por `ollama-init`.*
+![Figura 11. Modelo qwen3:0.6b descargado en Ollama](capturas/ex2-07-modelo-descargado.png)
+*Figura 11. Modelo qwen3:0.6b descargado en Ollama por `ollama-init`.*
 
-![Figura 8. Módulo cc_sentiment activado](capturas/ex2-08-modulo-activado.png)
-*Figura 8. El módulo cc_sentiment aparece activado (Enabled) en el Drupal del entorno de test.*
+![Figura 12. Módulo cc_sentiment activado](capturas/ex2-08-modulo-activado.png)
+*Figura 12. El módulo cc_sentiment aparece activado (Enabled) en el Drupal del entorno de test.*
 
 En la web de administración (Ampliar, `/admin/modules`) el módulo también aparece activado, dentro de su paquete «Coll & Capitán».
 
-![Figura 9. Módulo cc_sentiment activado en la administración de Drupal](capturas/ex2-10-modulo-activado-web-b.png)
-*Figura 9. Módulo CC Sentiment activado en la página de módulos de Drupal, dentro del paquete «Coll & Capitán».*
+![Figura 13. Módulo cc_sentiment activado en la administración de Drupal](capturas/ex2-10-modulo-activado-web-b.png)
+*Figura 13. Módulo CC Sentiment activado en la página de módulos de Drupal, dentro del paquete «Coll & Capitán».*
 
-![Figura 10. Drupal a través del proxy Nginx](capturas/ex2-09-drupal-por-proxy.png)
-*Figura 10. Drupal servido a través del proxy Nginx en la IP de la máquina de ISARD (http://192.168.120.98/).*
+![Figura 14. Drupal a través del proxy Nginx](capturas/ex2-09-drupal-por-proxy.png)
+*Figura 14. Drupal servido a través del proxy Nginx en la IP de la máquina de ISARD (http://192.168.120.98/).*
+
+#### Redespliegue con la imagen 1.0.0
+
+Para pasar a la versión final hemos puesto `VERSION=1.0.0` en `.env` (y como valor por defecto en el compose). La primera instalación del entorno de test se había hecho en inglés con la 0.1.0, así que lo hemos reinstalado desde cero: paramos el entorno con `docker compose down` y borramos solo los volúmenes `db_data` y `drupal_files`, para no tener que volver a descargar el modelo de IA. Después:
+
+```bash
+docker compose up -d
+```
+
+![Figura 15. Arranque de la imagen 1.0.0 en el entorno de test](capturas/ex2-20-redespliegue-b.png)
+*Figura 15. Mensajes del `entrypoint` en el primer arranque de la 1.0.0: instala Drupal, crea el tipo «Article», activa el módulo y configura los comentarios.*
+
+Al final hemos vuelto a crear los dos artículos de prueba en catalán (node/1, sobre accidentes de tráfico, y node/2, sobre contratos de alquiler).
 
 ### 1.5 Pruebas funcionales
-<!-- PENDIENTE: C4 (tabla: n.º · prueba · pasos · resultado esperado · resultado obtenido · captura) -->
+
+Las hemos hecho en el entorno de test (http://192.168.120.98/), con la imagen 1.0.0 descargada de DockerHub.
+
+| N.º | Prueba | Pasos | Resultado esperado | Resultado obtenido | Captura |
+|---|---|---|---|---|---|
+| P1 | Un usuario comenta un artículo | En node/1, «Afegeix un nou comentari», escribir una queja y pulsar «Desa». | El comentario se guarda y se publica. | Correcto: el comentario aparece en el artículo. | Figura 16 |
+| P2 | El texto, el sentimiento y la respuesta quedan en `cc_sentiment_log` | Consultar la tabla desde el contenedor `db`. | Una fila con el texto, un sentimiento de la lista, la respuesta y el estado `ok`. | Correcto: sentimiento `malestar`, respuesta adaptada y estado `ok`. | Figura 17 |
+| P3 | La respuesta automática se ve en el frontal | Volver al artículo. | Debajo del comentario, una «Resposta automàtica» de `assistent_cc`. | Correcto: la respuesta sale como respuesta al comentario, en unos segundos. | Figura 18 |
+| P4 | Un cambio en el panel se aplica sin tocar el código | En el panel del módulo, cambiar la respuesta modelo de `alegria` y guardar. Después, comentar node/2 con un agradecimiento. | La nueva respuesta usa el texto cambiado. | Correcto: sentimiento `alegria` y la respuesta empieza con la frase nueva. | Figuras 19 y 20 |
+
+![Figura 16. P1: formulario de comentario con la queja de un cliente](capturas/ex2-15-p1-comentario-c.png)
+*Figura 16. P1: formulario de comentario de node/1 con la queja de un cliente, antes de pulsar «Desa».*
+
+![Figura 17. P2: registro en la tabla cc_sentiment_log](capturas/ex2-16-p2-tabla.png)
+*Figura 17. P2: el comentario queda en `cc_sentiment_log` con el sentimiento `malestar`, la respuesta generada y el estado `ok`.*
+
+![Figura 18. P3: respuesta automática en el frontal](capturas/ex2-17-p3-respuesta.png)
+*Figura 18. P3: la «Resposta automàtica» de `assistent_cc` aparece como respuesta al comentario.*
+
+![Figura 19. P4: panel con la respuesta modelo de alegria cambiada](capturas/ex2-18-p4-config.png)
+*Figura 19. P4: panel del módulo con la respuesta modelo de `alegria` cambiada por «Moltes gràcies pel vostre comentari. Equip Coll & Capitán.».*
+
+![Figura 20. P4: respuesta generada con la configuración nueva](capturas/ex2-19-p4-efecto.png)
+*Figura 20. P4: la respuesta al agradecimiento de node/2 ya empieza con la frase nueva del panel.*
+
+En P4, el modelo ha tomado la primera frase del texto nuevo, pero ha terminado con una frase de otra respuesta modelo. Es una limitación de un modelo tan pequeño (`qwen3:0.6b`): sigue el panel, pero no siempre al pie de la letra. Después de la prueba hemos restaurado el valor por defecto del prompt.
 
 ### 1.6 Problemas encontrados y soluciones
 
@@ -388,6 +437,7 @@ En la web de administración (Ampliar, `/admin/modules`) el módulo también apa
 | No podíamos entrar como `admin` en el Drupal de test. | La contraseña es aleatoria y está solo en `.env`, así que la escribimos mal. | Entramos con un enlace de un solo uso (`drush user:login`) y cambiamos la contraseña desde la web. |
 | Los artículos de prueba daban error 500 y no se podía comentar. | En Drupal 11.4 el perfil `standard` ya no crea ningún tipo de contenido: no existían ni «Article» ni los comentarios. | Hemos aplicado la *recipe* `core/recipes/article_comment` en el entorno de test y la hemos añadido al `entrypoint.sh`, para que cada instalación nueva de la imagen la aplique sola. Lo hemos comprobado con una instalación desde cero. |
 | Con la imagen 1.0.0, el Drupal de test no podía ejecutar el script de comentarios de Alex. | Lo habíamos instalado en inglés, y el script necesita el idioma catalán (traduce textos del frontal). | Añadimos `--locale=ca` a la instalación del `entrypoint`. Lo probamos primero en un entorno temporal desde cero y después reinstalamos el entorno de test: solo borramos los volúmenes de la base de datos y de los ficheros, y mantuvimos el del modelo de IA. |
+| En las capturas web de las pruebas no se veía el formulario. | En el escritorio de ISARD (Wayland) el script no puede poner Firefox delante: la terminal tapaba la página, o la página se abría por arriba. | Damos 30 segundos de espera para poner Firefox delante a mano y usamos URL con ancla (`#comment-1`, `#edit-prompt-response`). Las capturas que salieron mal se repitieron con los sufijos `-b` y `-c`. |
 | En la página de módulos no se veía `cc_sentiment`. | La página es muy larga y empieza por el bloque «Core». | Repetimos la captura con un ancla (`#edit-modules-coll-capitn`) que abre la página en el paquete del módulo. |
 
 ---
@@ -429,8 +479,6 @@ Las seis buenas prácticas están en la tabla del apartado 1.2. En resumen: imag
 
 ## 3. Planificación · Tareas de la parte 2
 
-<!-- Las tareas pendientes se completarán con sus fechas reales al terminarlas -->
-
 Tareas de la Parte 2 hechas por Oriol (SysAdmin & DevOps), para pasarlas al Gantt y a la herramienta de seguimiento:
 
 | N.º | Tarea | Inicio | Fin | Horas estimadas | Responsable | Estado |
@@ -443,33 +491,32 @@ Tareas de la Parte 2 hechas por Oriol (SysAdmin & DevOps), para pasarlas al Gant
 | 6 | Despliegue del entorno de test en ISARD | 2026-12-02 | 2026-12-02 | 1 | Oriol | Hecha |
 | 7 | Documentación del compose de test | 2026-12-02 | 2026-12-02 | 1,5 | Oriol | Hecha |
 | 8 | Buenas prácticas y arquitectura de despliegue | 2026-12-02 | 2026-12-02 | 1,5 | Oriol | Hecha |
-| 9 | Integración del plugin de Alex en la imagen | — | — | 1 | Oriol | Pendiente (espera al plugin) |
-| 10 | Imagen 1.0.0 y publicación en DockerHub | — | — | 1 | Oriol | Pendiente |
-| 11 | Redespliegue del entorno de test con la 1.0.0 | — | — | 0,5 | Oriol | Pendiente |
-| 12 | Pruebas funcionales P1–P4 | — | — | 2 | Oriol | Pendiente |
-| 13 | Guion y grabación de la reunión con el cliente | 2026-12-02 | — | 2 | Oriol y Alex | Guion en borrador |
-| 14 | Preparación de la defensa | 2026-12-02 | — | 1,5 | Oriol | En curso |
-| 15 | Revisión final y merge a `main` | — | — | 1 | Oriol | Pendiente |
-| | **Total** | | | **24** | | |
+| 9 | Integración del plugin de Alex en la imagen | 2026-12-03 | 2026-12-03 | 1,5 | Oriol | Hecha |
+| 10 | Imagen 1.0.0 y publicación en DockerHub | 2026-12-03 | 2026-12-03 | 1 | Oriol | Hecha |
+| 11 | Redespliegue del entorno de test con la 1.0.0 | 2026-12-03 | 2026-12-03 | 0,5 | Oriol | Hecha |
+| 12 | Pruebas funcionales P1–P4 | 2026-12-03 | 2026-12-03 | 2 | Oriol | Hecha |
+| 13 | Guion y grabación de la reunión con el cliente | 2026-12-02 | — | 2 | Oriol y Alex | Guion hecho; falta grabar |
+| 14 | Preparación de la defensa | 2026-12-02 | 2026-12-03 | 1,5 | Oriol | Hecha |
+| 15 | Revisión final y merge a `main` | 2026-12-03 | — | 1 | Oriol | Revisión hecha; merge pendiente |
+| | **Total** | | | **24,5** | | |
 
-Dependencia principal: las tareas 9 a 12 no pueden empezar hasta que Alex marque el plugin como «listo para integrar».
+Dependencia principal: las tareas 9 a 12 no podían empezar hasta que Alex marcase el plugin como «listo para integrar» (2026-12-02; versión simplificada el 2026-12-03).
 
 ## 4. Guion de la reunión con el cliente (mi parte)
-
-<!-- Borrador: revisar los pasos de la demostración cuando el plugin esté integrado -->
 
 Reunión en Google Meet con el cliente (Coll & Capitán Advocats). Mi parte dura **5 minutos como máximo**, compartiendo mi pantalla. Antes de empezar, conviene tener abiertas estas pestañas y terminales:
 - terminal en `despliegue/test/`, con el entorno en marcha;
 - navegador con el Drupal de test (`http://192.168.120.98/`), con la sesión de admin iniciada;
 - navegador con el repositorio de DockerHub;
-- un artículo del blog con algún comentario ya respondido, por si Ollama tarda.
+- un artículo del blog con algún comentario ya respondido (node/1), por si Ollama tarda;
+- el texto del comentario de la demo preparado para pegarlo, por ejemplo: «Moltes gràcies per l'article, m'ha aclarit molts dubtes sobre el lloguer.».
 
 | Tiempo | Qué digo | Qué enseño en pantalla |
 |---|---|---|
 | 0:00–0:30 | «Ahora os explico cómo hemos empaquetado el producto y cómo está desplegado. Alex os ha enseñado qué hace el módulo; yo os enseño dónde vive.» | — |
 | 0:30–1:30 | «Todo el producto (Drupal, el módulo y sus dependencias) está en una imagen Docker propia, publicada en DockerHub. Cualquier servidor con Docker puede descargarla, y el módulo ya viene instalado y activado. No hay contraseñas dentro: se configuran en cada servidor.» | Página de DockerHub con las etiquetas `1.0.0` y `latest`. |
 | 1:30–2:45 | «El entorno de test tiene cuatro piezas: un proxy, que es la única puerta de entrada; Drupal con el módulo; la base de datos; y Ollama, la IA, que funciona dentro de vuestro servidor. Los comentarios de vuestros clientes no salen nunca a un servicio externo.» | Diagrama del apartado 2.1 y `docker compose ps`. |
-| 2:45–4:15 | «Os lo enseño funcionando: un cliente comenta un artículo… y en unos segundos aparece la respuesta automática, firmada por el asistente del despacho. En la base de datos queda registrado el comentario, el sentimiento detectado y la respuesta.» | Prueba P1 + P3 en directo y consulta de `cc_sentiment_log` (P2). |
+| 2:45–4:15 | «Os lo enseño funcionando: un cliente comenta un artículo… y en unos segundos aparece la respuesta automática, firmada por el asistente del despacho. En la base de datos queda registrado el comentario, el sentimiento detectado y la respuesta.» | Prueba P1 + P3 en directo en node/2 y consulta de `cc_sentiment_log` (P2) con el comando de la Figura 17. |
 | 4:15–4:45 | «Si queréis cambiar el tono de las respuestas o el modelo de IA, se hace desde este panel, sin tocar código.» | Panel de configuración del módulo (P4). |
 | 4:45–5:00 | «Con esto, el producto está listo para pasar a producción. ¿Tenéis alguna pregunta?» | — |
 

@@ -1,0 +1,11 @@
+# Captura: ex2-16-p2-tabla
+# Fecha:   2026-12-03 16:03:23
+isard@ubuntu:~/Escritorio/practicaCMS/despliegue/test$ docker compose exec db sh -c 'mariadb -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE" -e "SELECT id, cid, nid, text, sentiment, response, status FROM cc_sentiment_log\\G"'
+*************************** 1. row ***************************
+       id: 1
+      cid: 1
+      nid: 1
+     text: Estic molt decebut, fa dues setmanes que espero que em truqueu per l'accident i ningú no em diu res.
+sentiment: malestar
+ response: Sentim que estigueu preocupat. Escriviu-nos al despatx i us ajudarem a resoldre-ho.
+   status: ok
